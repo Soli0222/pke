@@ -32,9 +32,9 @@ rules:
   description: sample の再試行が継続しています。counter の累積値ではなく増加率で判定します。
 - alert: AlloyRemoteWriteBacklog
   expr: |-
-    max by (cluster, job, instance, hostname, component_id) (prometheus_remote_storage_samples_pending{job=~"alloy|alloy-host"}) > {{ .Values.groups.collection.rules.AlloyRemoteWriteBacklog.threshold }}
+    max by (cluster, job, instance, hostname, component_id) (prometheus_remote_storage_samples_pending{job=~"alloy|alloy-host"}) > {{ .Values.groups.collection.rules.AlloyRemoteWriteBacklog.threshold }} and on (cluster, job, instance, hostname, component_id) (max by (cluster, job, instance, hostname, component_id) (prometheus_remote_storage_highest_timestamp_in_seconds{job=~"alloy|alloy-host"}) - max by (cluster, job, instance, hostname, component_id) (prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job=~"alloy|alloy-host"})) > {{ .Values.groups.collection.rules.AlloyRemoteWriteBacklog.lagThreshold }}
   summary: Alloy 送信異常 {{ $labels.instance }} / {{ $labels.component_id }}
-  description: shard 内の送信待ちが継続しています。この値は WAL 全体の未送信量ではありません。
+  description: shard 内の送信待ちが多く、受け取った最新 sample より送信済みの最新 sample が遅れています。送信待ちの件数だけでは判定しません。
 - alert: AlloyRemoteWriteStalled
   expr: |-
     time() - max by (cluster, job, instance, hostname, component_id) (prometheus_remote_storage_queue_highest_sent_timestamp_seconds{job=~"alloy|alloy-host"}) > {{ .Values.groups.collection.rules.AlloyRemoteWriteStalled.threshold }}

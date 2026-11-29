@@ -134,7 +134,6 @@ def scenarios():
     for alert, metric, values in [
         ("AlloyRemoteWriteFailing", "samples_failed_total", "0x4 10+10x20 210x15"),
         ("AlloyRemoteWriteRetrying", "samples_retried_total", "0x4 120+120x20 2520x15"),
-        ("AlloyRemoteWriteBacklog", "samples_pending", "0x4 20000x20 0x15"),
         (
             "AlloyRemoteWriteStalled",
             "queue_highest_sent_timestamp_seconds",
@@ -155,6 +154,38 @@ def scenarios():
                 [s("prometheus_remote_storage_" + metric, "100x4 0x40", labels)],
                 "counter reset is not a failure",
             )
+    rw = {
+        **N,
+        "job": "alloy-host",
+        "instance": "node-a",
+        "hostname": "node-a",
+        "component_id": "prometheus.remote_write.default",
+    }
+    received = s("prometheus_remote_storage_highest_timestamp_in_seconds", "0+60x41", rw)
+    add(
+        "AlloyRemoteWriteBacklog",
+        [
+            s("prometheus_remote_storage_samples_pending", "0x4 20000x20 0x15", rw),
+            received,
+            s(
+                "prometheus_remote_storage_queue_highest_sent_timestamp_seconds",
+                "0+60x4 180+60x20 1560+60x15",
+                rw,
+            ),
+        ],
+        rw,
+    )
+    # 送信待ちの件数だけが高く、送信が受信に追いついている場合は通知しない。
+    quiet(
+        "AlloyRemoteWriteBacklog",
+        [
+            s("prometheus_remote_storage_samples_pending", "20000x41", rw),
+            received,
+            s("prometheus_remote_storage_queue_highest_sent_timestamp_seconds", "0+60x41", rw),
+        ],
+        "pending without delivery lag",
+        "24m",
+    )
     alive = s("kube_pod_status_phase", "1x45", P, phase="Running")
     container = {**P, "container": "app"}
     for alert, metric, extra in [
