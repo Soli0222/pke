@@ -84,7 +84,7 @@ resource "keycloak_realm_client_policy_profile" "mcp" {
       "only-allow-confidential-client"                           = "false"
       "accept-public-client-with-confidential-client-only-grant" = "true"
       "cimd-required-properties"                                 = jsonencode(["client_id", "client_name", "redirect_uris"])
-      "cimd-resource-indicator-allow-list"                       = jsonencode([local.mcp_resource])
+      "cimd-resource-indicator-allow-list"                       = jsonencode([local.mcp_resource, local.hokan_mcp_resource])
     }
   }
   executor {
