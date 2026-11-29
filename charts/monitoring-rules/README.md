@@ -124,6 +124,7 @@ recording group 自体の欠落や評価失敗は Pipeline のルール同期・
 | groups.collection.rules.AlloyRemoteWriteBacklog.annotations | object | `{}` |  |
 | groups.collection.rules.AlloyRemoteWriteBacklog.enabled | bool | `true` |  |
 | groups.collection.rules.AlloyRemoteWriteBacklog.for | string | `"5m"` |  |
+| groups.collection.rules.AlloyRemoteWriteBacklog.lagThreshold | int | `30` | 受け取った最新 sample と送信済みの最新 sample の差（秒） |
 | groups.collection.rules.AlloyRemoteWriteBacklog.severity | string | `"warning"` |  |
 | groups.collection.rules.AlloyRemoteWriteBacklog.threshold | int | `10000` |  |
 | groups.collection.rules.AlloyRemoteWriteFailing.annotations | object | `{}` |  |
