@@ -179,7 +179,7 @@ config:
   enforceNonRootUser: false
   
   # Advanced configuration
-  agents: "lastfm,deezer"
+  agents: "deezer,listenbrainz"
   albumPlayCountMode: "absolute"
   authRequestLimit: 5
   authWindowLength: "20s"
@@ -233,13 +233,16 @@ config:
   passwordEncryptionKey: ""
   playlistsPath: ""  # empty means any playlist files in library
   preferSortTags: false
-  recentlyAddedByModTime: false
+  # -- Date for recently added items: scan, birth, or modtime. Empty uses Navidrome's default (scan).
+  recentlyAddedBy: ""
   sessionTimeout: "48h"
   shareURL: ""  # empty means use server address
   smartPlaylistRefreshDelay: "5s"
   tlsCert: ""  # empty means disable TLS
   tlsKey: ""  # empty means disable TLS
   transcodingCacheSize: "100MB"
+  # -- Show remixers after track artists in the Artist column.
+  uiAppendRemixers: true
   uiLoginBackgroundUrl: ""  # empty means random from Unsplash collection
   uiPlaybackReportInterval: "1m"
   uiSearchDebounceMs: 250
@@ -307,6 +310,8 @@ config:
     secret: ""
     language: "en"
     scrobbleFirstArtistOnly: false
+    # -- Tracks at or below this duration are not scrobbled. Use "0" to scrobble all tracks.
+    minScrobbleDuration: "30s"
   
   # ListenBrainz configuration
   listenBrainz:
@@ -320,7 +325,7 @@ config:
   
   # PID configuration
   pid:
-    album: "musicbrainz_albumid|albumartistid,album,albumversion,releasedate"
+    album: "musicbrainz_albumid|albumartistid,album,albumversion"
     track: "musicbrainz_trackid|albumid,discnumber,tracknumber,title"
   
   # Plugins configuration
@@ -330,6 +335,8 @@ config:
     autoReload: false
     logLevel: ""  # empty means use main LogLevel
     cacheSize: "200MB"
+    # -- Maximum run time of a plugin task.
+    maxTaskDuration: "1h"
   
   # Prometheus configuration
   prometheus:
@@ -351,6 +358,8 @@ config:
     artistSplitExceptions: []
     followSymlinks: true
     ignoreDotFolders: true  # false means also index folders whose name starts with a dot
+    # -- Skip folders containing a .nomedia file and their subfolders.
+    respectNoMedia: false
     purgeMissing: "never"  # possible values: "never", "always", "full"
 
   # Search configuration

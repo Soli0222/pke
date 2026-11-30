@@ -1,8 +1,10 @@
 # navidrome
 
-![Version: 2.7.1](https://img.shields.io/badge/Version-2.7.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.64.2](https://img.shields.io/badge/AppVersion-0.64.2-informational?style=flat-square)
+![Version: 2.8.2](https://img.shields.io/badge/Version-2.8.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.65.0](https://img.shields.io/badge/AppVersion-0.65.0-informational?style=flat-square)
 
 A Helm chart for Navidrome - A modern Music Server and Streamer
+
+Use `config.recentlyAddedBy` instead of `config.recentlyAddedByModTime`. If only the deprecated value is set, `true` maps to `modtime` and `false` maps to `scan`. To sort by file birth time, set `config.recentlyAddedBy` to `birth`.
 
 ## Values
 
@@ -10,7 +12,7 @@ A Helm chart for Navidrome - A modern Music Server and Streamer
 |-----|------|---------|-------------|
 | affinity | object | `{}` |  |
 | config.address | string | `""` |  |
-| config.agents | string | `"lastfm,deezer"` |  |
+| config.agents | string | `"deezer,listenbrainz"` | Metadata agents; Last.fm scrobbling is configured separately. |
 | config.albumPlayCountMode | string | `"absolute"` |  |
 | config.artistArtPriority | string | `"artist.*, album/artist.*, external"` |  |
 | config.artistImageFolder | string | `""` |  |
@@ -84,6 +86,7 @@ A Helm chart for Navidrome - A modern Music Server and Streamer
 | config.lastfm.apiKey | string | `""` |  |
 | config.lastfm.enabled | bool | `true` |  |
 | config.lastfm.language | string | `"en"` |  |
+| config.lastfm.minScrobbleDuration | string | `"30s"` | Tracks at or below this duration are not scrobbled. Use `"0"` to scrobble all tracks. |
 | config.lastfm.scrobbleFirstArtistOnly | bool | `false` |  |
 | config.lastfm.secret | string | `""` |  |
 | config.listenBrainz.baseURL | string | `"https://api.listenbrainz.org/1/"` |  |
@@ -100,7 +103,7 @@ A Helm chart for Navidrome - A modern Music Server and Streamer
 | config.mpvPath | string | `""` |  |
 | config.musicFolder | string | `"/music"` |  |
 | config.passwordEncryptionKey | string | `""` |  |
-| config.pid.album | string | `"musicbrainz_albumid|albumartistid,album,albumversion,releasedate"` |  |
+| config.pid.album | string | `"musicbrainz_albumid\|albumartistid,album,albumversion"` | Existing libraries retain their previous grouping on upgrade. |
 | config.pid.track | string | `"musicbrainz_trackid|albumid,discnumber,tracknumber,title"` |  |
 | config.playlistsPath | string | `""` |  |
 | config.plugins.autoReload | bool | `false` |  |
@@ -108,18 +111,20 @@ A Helm chart for Navidrome - A modern Music Server and Streamer
 | config.plugins.enabled | bool | `true` |  |
 | config.plugins.folder | string | `""` |  |
 | config.plugins.logLevel | string | `""` |  |
+| config.plugins.maxTaskDuration | string | `"1h"` | Maximum run time of a plugin task. |
 | config.port | int | `4533` |  |
 | config.preferSortTags | bool | `false` |  |
 | config.prometheus.enabled | bool | `true` |  |
 | config.prometheus.metricsPath | string | `"/metrics"` |  |
 | config.prometheus.password | string | `""` |  |
-| config.recentlyAddedByModTime | bool | `false` |  |
+| config.recentlyAddedBy | string | `""` | Date for recently added items: `scan`, `birth`, or `modtime`. Empty uses Navidrome's default (`scan`). |
 | config.scanner.artistJoiner | string | `" • "` |  |
 | config.scanner.artistSplitExceptions | list | `[]` |  |
 | config.scanner.enabled | bool | `true` |  |
 | config.scanner.followSymlinks | bool | `true` |  |
 | config.scanner.ignoreDotFolders | bool | `true` |  |
 | config.scanner.purgeMissing | string | `"never"` |  |
+| config.scanner.respectNoMedia | bool | `false` | Skip folders containing a `.nomedia` file and their subfolders. |
 | config.scanner.scanOnStartup | bool | `true` |  |
 | config.scanner.schedule | string | `"0"` |  |
 | config.scanner.watcherWait | string | `"5s"` |  |
@@ -141,6 +146,7 @@ A Helm chart for Navidrome - A modern Music Server and Streamer
 | config.transcoding.maxConcurrent | int | `0` |  |
 | config.transcoding.maxConcurrentPerUser | int | `0` |  |
 | config.transcodingCacheSize | string | `"100MB"` |  |
+| config.uiAppendRemixers | bool | `true` | Show remixers after track artists in the Artist column. |
 | config.uiCoverArtSize | int | `300` |  |
 | config.uiLoginBackgroundUrl | string | `""` |  |
 | config.uiPlaybackReportInterval | string | `"1m"` |  |

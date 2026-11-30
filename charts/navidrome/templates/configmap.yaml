@@ -196,8 +196,10 @@ data:
     {{- if hasKey .Values.config "preferSortTags" }}
     PreferSortTags = {{ .Values.config.preferSortTags }}
     {{- end }}
-    {{- if hasKey .Values.config "recentlyAddedByModTime" }}
-    RecentlyAddedByModTime = {{ .Values.config.recentlyAddedByModTime }}
+    {{- if .Values.config.recentlyAddedBy }}
+    RecentlyAddedBy = {{ .Values.config.recentlyAddedBy | quote }}
+    {{- else if hasKey .Values.config "recentlyAddedByModTime" }}
+    RecentlyAddedBy = {{ ternary "modtime" "scan" .Values.config.recentlyAddedByModTime | quote }}
     {{- end }}
     {{- with .Values.config.sessionTimeout }}
     SessionTimeout = {{ . | quote }}
@@ -216,6 +218,9 @@ data:
     {{- end }}
     {{- with .Values.config.transcodingCacheSize }}
     TranscodingCacheSize = {{ . | quote }}
+    {{- end }}
+    {{- if hasKey .Values.config "uiAppendRemixers" }}
+    UIAppendRemixers = {{ .Values.config.uiAppendRemixers }}
     {{- end }}
     {{- with .Values.config.uiLoginBackgroundUrl }}
     UILoginBackgroundUrl = {{ . | quote }}
@@ -344,7 +349,7 @@ data:
     {{- end }}
     
     # Last.fm configuration
-    {{- if or (hasKey .Values.config.lastfm "enabled") .Values.config.lastfm.apiKey .Values.config.lastfm.secret .Values.config.lastfm.language (hasKey .Values.config.lastfm "scrobbleFirstArtistOnly") }}
+    {{- if or (hasKey .Values.config.lastfm "enabled") .Values.config.lastfm.apiKey .Values.config.lastfm.secret .Values.config.lastfm.language (hasKey .Values.config.lastfm "scrobbleFirstArtistOnly") (hasKey .Values.config.lastfm "minScrobbleDuration") }}
     [LastFM]
     {{- if hasKey .Values.config.lastfm "enabled" }}
     Enabled = {{ .Values.config.lastfm.enabled }}
@@ -360,6 +365,9 @@ data:
     {{- end }}
     {{- if hasKey .Values.config.lastfm "scrobbleFirstArtistOnly" }}
     ScrobbleFirstArtistOnly = {{ .Values.config.lastfm.scrobbleFirstArtistOnly }}
+    {{- end }}
+    {{- if hasKey .Values.config.lastfm "minScrobbleDuration" }}
+    MinScrobbleDuration = {{ .Values.config.lastfm.minScrobbleDuration | quote }}
     {{- end }}
     {{- end }}
     
@@ -398,7 +406,7 @@ data:
     {{- end }}
     
     # Plugins configuration
-    {{- if or (hasKey .Values.config.plugins "enabled") .Values.config.plugins.folder (hasKey .Values.config.plugins "autoReload") .Values.config.plugins.logLevel .Values.config.plugins.cacheSize }}
+    {{- if or (hasKey .Values.config.plugins "enabled") .Values.config.plugins.folder (hasKey .Values.config.plugins "autoReload") .Values.config.plugins.logLevel .Values.config.plugins.cacheSize .Values.config.plugins.maxTaskDuration }}
     [Plugins]
     {{- if hasKey .Values.config.plugins "enabled" }}
     Enabled = {{ .Values.config.plugins.enabled }}
@@ -414,6 +422,9 @@ data:
     {{- end }}
     {{- with .Values.config.plugins.cacheSize }}
     CacheSize = {{ . | quote }}
+    {{- end }}
+    {{- with .Values.config.plugins.maxTaskDuration }}
+    MaxTaskDuration = {{ . | quote }}
     {{- end }}
     {{- end }}
     
@@ -432,7 +443,7 @@ data:
     {{- end }}
     
     # Scanner configuration
-    {{- if or (hasKey .Values.config.scanner "enabled") .Values.config.scanner.schedule .Values.config.scanner.watcherWait (hasKey .Values.config.scanner "scanOnStartup") .Values.config.scanner.artistJoiner .Values.config.scanner.artistSplitExceptions (hasKey .Values.config.scanner "followSymlinks") (hasKey .Values.config.scanner "ignoreDotFolders") .Values.config.scanner.purgeMissing }}
+    {{- if or (hasKey .Values.config.scanner "enabled") .Values.config.scanner.schedule .Values.config.scanner.watcherWait (hasKey .Values.config.scanner "scanOnStartup") .Values.config.scanner.artistJoiner .Values.config.scanner.artistSplitExceptions (hasKey .Values.config.scanner "followSymlinks") (hasKey .Values.config.scanner "ignoreDotFolders") (hasKey .Values.config.scanner "respectNoMedia") .Values.config.scanner.purgeMissing }}
     [Scanner]
     {{- if hasKey .Values.config.scanner "enabled" }}
     Enabled = {{ .Values.config.scanner.enabled }}
@@ -457,6 +468,9 @@ data:
     {{- end }}
     {{- if hasKey .Values.config.scanner "ignoreDotFolders" }}
     IgnoreDotFolders = {{ .Values.config.scanner.ignoreDotFolders }}
+    {{- end }}
+    {{- if hasKey .Values.config.scanner "respectNoMedia" }}
+    RespectNoMedia = {{ .Values.config.scanner.respectNoMedia }}
     {{- end }}
     {{- with .Values.config.scanner.purgeMissing }}
     PurgeMissing = {{ . | quote }}
