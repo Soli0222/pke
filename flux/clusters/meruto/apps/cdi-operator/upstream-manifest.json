@@ -1,0 +1,7 @@
+{
+  "depName": "kubevirt/containerized-data-importer",
+  "version": "v1.66.1",
+  "asset": "cdi-operator.yaml",
+  "output": "cdi-operator.yaml",
+  "sha256": "c7d92bd1b2ee1a3952a5990000437c08d58109f31c0bd48ab6188ec27a13e224"
+}
