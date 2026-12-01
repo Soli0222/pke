@@ -16,6 +16,18 @@ env:
   API_VERSIONS: policy/v1/PodDisruptionBudget,monitoring.coreos.com/v1
 
 jobs:
+  upstream-manifests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the PR branch
+        uses: actions/checkout@v7.0.1
+
+      # Renovate の artifact 取得に失敗した version 単独更新を、
+      # sha256 と vendored manifest の不一致として検出する。
+      - name: Validate vendored upstream manifests
+        run: node scripts/sync-upstream-manifests.js --check
+
   diff:
     runs-on: ubuntu-latest
     timeout-minutes: 10

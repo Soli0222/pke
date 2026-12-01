@@ -6,7 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = process.cwd();
-const onlyDepName = process.argv[2];
+const mode = process.argv[2];
+const checkOnly = mode === '--check';
+const onlyDepName = checkOnly ? undefined : mode;
 
 function walk(dir, files) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -38,7 +40,7 @@ function writeIfChanged(file, content) {
   return true;
 }
 
-async function syncOne(file) {
+function validateDefinition(file) {
   const def = readJson(file);
   for (const key of ['depName', 'version', 'asset', 'output']) {
     if (typeof def[key] !== 'string' || def[key].length === 0) {
@@ -54,7 +56,27 @@ async function syncOne(file) {
   if (path.basename(def.asset) !== def.asset || path.basename(def.output) !== def.output) {
     throw new Error(`${file}: asset and output must be file names`);
   }
+  return { def, output: path.join(path.dirname(file), def.output) };
+}
 
+function digest(content) {
+  return crypto.createHash('sha256').update(content).digest('hex');
+}
+
+function checkOne(file) {
+  const { def, output } = validateDefinition(file);
+  if (!fs.existsSync(output)) {
+    throw new Error(`${file}: vendored manifest ${path.relative(root, output)} does not exist`);
+  }
+  const sha256 = digest(fs.readFileSync(output));
+  if (def.sha256 !== sha256) {
+    throw new Error(`${file}: sha256 does not match ${path.relative(root, output)}`);
+  }
+  console.log(`${path.relative(root, file)}: sha256 matches ${path.relative(root, output)}`);
+}
+
+async function syncOne(file) {
+  const { def, output } = validateDefinition(file);
   const url = `https://github.com/${def.depName}/releases/download/${def.version}/${def.asset}`;
   const response = await fetch(url, {
     redirect: 'follow',
@@ -68,10 +90,8 @@ async function syncOne(file) {
     throw new Error(`${file}: GET ${url} returned an unexpected ${body.length} byte response`);
   }
 
-  const dir = path.dirname(file);
-  const output = path.join(dir, def.output);
   const outputChanged = writeIfChanged(output, body);
-  const sha256 = crypto.createHash('sha256').update(body).digest('hex');
+  const sha256 = digest(body);
   let jsonChanged = false;
   if (def.sha256 !== sha256) {
     def.sha256 = sha256;
@@ -93,7 +113,11 @@ async function main() {
       continue;
     }
     matched = true;
-    await syncOne(file);
+    if (checkOnly) {
+      checkOne(file);
+    } else {
+      await syncOne(file);
+    }
   }
   if (onlyDepName && !matched) {
     throw new Error(`no upstream-manifest.json found for ${onlyDepName}`);

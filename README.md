@@ -177,7 +177,7 @@ LAN だけに公開する Ingress は、IngressClass `traefik-local` の [Traefi
 ### meruto の KubeVirt
 
 meruto は [KubeVirt](flux/clusters/meruto/apps/kubevirt/) で VM を動かし、[CDI](flux/clusters/meruto/apps/cdi/) で VM のディスクを PVC に取り込みます。
-どちらも upstream が Helm chart を配布しないため、`kubevirt-operator` / `cdi-operator` の Kustomization が GitHub Release の operator manifest を URL で参照します。version は Renovate の `custom.regex` が URL の tag で追跡します。
+どちらも upstream が Helm chart を配布しないため、`kubevirt-operator` / `cdi-operator` は GitHub Release の operator manifest を repository に vendor し、Kustomization は local YAML を参照します。version は `upstream-manifest.json` に書き、Renovate の `custom.regex` が追跡して post-upgrade task が asset と sha256 を更新します。sha256 と vendored manifest の一致は CI で検査します。
 operator を入れる Kustomization と CR の Kustomization を分け、CR 側は `dependsOn` で operator を待ちます。CR は Ready condition を持たないため、`healthCheckExprs` で `status.phase` と `Available` condition を確認します。
 
 CRD か Namespace が消えると CR と配下の VM・ディスクが消えるため、両 operator の CRD と Namespace には `kustomize.toolkit.fluxcd.io/prune: disabled` を付けます。CR は `uninstallStrategy: BlockUninstallIfWorkloadsExist` で、VM や DataVolume が残っている間の削除を拒否します。
