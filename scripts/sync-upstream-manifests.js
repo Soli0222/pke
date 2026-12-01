@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = process.cwd();
+const onlyDepName = process.argv[2];
 
 function walk(dir, files) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -86,8 +87,16 @@ async function main() {
   }
   const files = [];
   walk(fluxDir, files);
+  let matched = false;
   for (const file of files.sort()) {
+    if (onlyDepName && readJson(file).depName !== onlyDepName) {
+      continue;
+    }
+    matched = true;
     await syncOne(file);
+  }
+  if (onlyDepName && !matched) {
+    throw new Error(`no upstream-manifest.json found for ${onlyDepName}`);
   }
 }
 

@@ -33,6 +33,6 @@ jobs:
           configurationFile: renovate.json5
           token: ${{ steps.app-token.outputs.token }}
         env:
-          RENOVATE_ALLOWED_COMMANDS: '["^node scripts/sync-upstream-manifests\\.js$"]'
+          RENOVATE_ALLOWED_COMMANDS: '["^node scripts/sync-upstream-manifests[.]js kubevirt/(kubevirt|containerized-data-importer)$"]'
           RENOVATE_EXIT_CODE_FOR_ERRORS: "true"
           RENOVATE_REPOSITORIES: ${{ github.repository }}

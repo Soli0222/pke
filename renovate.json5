@@ -104,7 +104,7 @@
       commitMessageTopic: 'Flux {{depName}}',
       addLabels: ['manager:flux'],
       postUpgradeTasks: {
-        commands: ['node scripts/sync-upstream-manifests.js'],
+        commands: ['node scripts/sync-upstream-manifests.js {{{depName}}}'],
         executionMode: 'update',
         fileFilters: [
           'flux/**/cdi-operator.yaml',
