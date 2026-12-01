@@ -1,0 +1,7 @@
+{
+  "depName": "kubevirt/kubevirt",
+  "version": "v1.10.0",
+  "asset": "kubevirt-operator.yaml",
+  "output": "kubevirt-operator.yaml",
+  "sha256": "ad36ebf8aab206c538e1746e9ac295cb7ac473489dc27b99a6225a17915e9bf2"
+}

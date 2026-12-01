@@ -103,6 +103,15 @@
       matchDepNames: ['kubevirt/kubevirt', 'kubevirt/containerized-data-importer'],
       commitMessageTopic: 'Flux {{depName}}',
       addLabels: ['manager:flux'],
+      postUpgradeTasks: {
+        commands: ['node scripts/sync-upstream-manifests.js {{{depName}}}'],
+        executionMode: 'update',
+        fileFilters: [
+          'flux/**/cdi-operator.yaml',
+          'flux/**/kubevirt-operator.yaml',
+          'flux/**/upstream-manifest.json',
+        ],
+      },
     },
     {
       matchManagers: [
@@ -225,13 +234,14 @@
       versioningTemplate: 'semver',
       extractVersionTemplate: '^(?<version>\\d+\\.\\d+\\.\\d+)-alpine-18$',
     },
-    // KubeVirt と CDI は Helm chart を配布しないため、Kustomization から
-    // GitHub Release の manifest を URL で参照している。その URL の tag を追跡する。
+    // KubeVirt と CDI は Helm chart を配布しないため、Release の manifest を
+    // vendor している。upstream-manifest.json の version を追跡し、
+    // post-upgrade task が asset を再取得する。
     {
       customType: 'regex',
-      managerFilePatterns: ['/^flux/clusters/.+/apps/.+/kustomization\\.yaml$/'],
+      managerFilePatterns: ['/^flux/clusters/.+/apps/.+/upstream-manifest\\.json$/'],
       matchStrings: [
-        'https://github\\.com/(?<depName>kubevirt/(?:kubevirt|containerized-data-importer))/releases/download/(?<currentValue>v\\d+\\.\\d+\\.\\d+)/',
+        '"depName":\\s*"(?<depName>kubevirt/(?:kubevirt|containerized-data-importer))",\\s*\\n\\s*"version":\\s*"(?<currentValue>v\\d+\\.\\d+\\.\\d+)"',
       ],
       datasourceTemplate: 'github-releases',
       versioningTemplate: 'semver',
