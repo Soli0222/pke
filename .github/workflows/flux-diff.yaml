@@ -49,7 +49,7 @@ jobs:
           path: live
 
       - name: Set up flate
-        uses: home-operations/flate/action@v0.8.1
+        uses: home-operations/flate/action@v0.8.2
         with:
           base: ""
           cache: true
