@@ -15,7 +15,7 @@ spec:
   chart:
     spec:
       chart: emoji-renderer
-      version: 0.2.17
+      version: 0.2.18
       sourceRef:
         kind: HelmRepository
         name: emoji-renderer-repo
