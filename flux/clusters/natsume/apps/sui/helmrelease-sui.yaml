@@ -15,16 +15,16 @@ spec:
   chart:
     spec:
       chart: sui
-      version: 0.9.11
+      version: 0.9.12
       sourceRef:
         kind: HelmRepository
         name: sui-repo
         namespace: sui
       interval: 1h
-  # Terraform の出力を同期して初めて切り替える。Secret 未作成時は旧 release が稼働を続ける。
+  # 1Password の sui-oidc/values.yaml から OIDC 設定（issuer / clientId / allowedSubjects）を読み込む。
   valuesFrom:
   - kind: Secret
-    name: sui-keycloak
+    name: sui-oidc
     valuesKey: values.yaml
     optional: false
   values:
@@ -38,10 +38,8 @@ spec:
           pathType: Prefix
     auth:
       oidc:
-        issuer: "https://keycloak.pstr.space/realms/pke"
-        clientId: "sui-web"
         redirectUri: "https://sui.str08.net/api/auth/callback"
-        # allowedSubjects は sui-keycloak/values.yaml から取得。イメージは chart の appVersion に従う。
+        # issuer / clientId / allowedSubjects は sui-oidc/values.yaml から取得。イメージは chart の appVersion に従う。
         allowedEmails: []
       cookieSecure: "true"
     mcp:
