@@ -318,20 +318,6 @@
           "merutoのDB/未設定probe、base backup未確認を正常0へ丸めない"
         ]
       }
-    },
-    "pke-keycloak": {
-      "path": "dashboards/platform/keycloak.json",
-      "title": "PKE / Keycloak",
-      "origin": {
-        "kind": "custom",
-        "url": "https://github.com/Soli0222/pke/tree/main/grafana",
-        "revision": "PKE source",
-        "license": "PKE repository",
-        "changes": [
-          "収集済みのKeycloak HTTP・JVM・AgroalメトリクスとLoki認証イベントを表示",
-          "HTTPヒストグラム・認証成功counterが未収集のため平均遅延と拒否ログで状況を確認"
-        ]
-      }
     }
   },
   "folders": {
