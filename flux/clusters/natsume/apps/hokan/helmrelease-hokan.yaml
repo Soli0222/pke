@@ -15,16 +15,16 @@ spec:
   chart:
     spec:
       chart: hokan
-      version: 0.2.4
+      version: 0.2.5
       sourceRef:
         kind: HelmRepository
         name: hokan-repo
         namespace: hokan
       interval: 1h
-  # Terraform の出力を同期して初めて切り替える。Secret 未作成時は旧 release が稼働を続ける。
+  # 1Password の hokan-oidc/values.yaml から OIDC 設定（issuer / clientId / allowedSubjects）を読み込む。
   valuesFrom:
   - kind: Secret
-    name: hokan-keycloak
+    name: hokan-oidc
     valuesKey: values.yaml
     optional: false
   values:
@@ -38,10 +38,8 @@ spec:
           pathType: Prefix
     auth:
       oidc:
-        issuer: "https://keycloak.pstr.space/realms/pke"
-        clientId: "hokan"
         redirectUri: "https://hokan.pstr.space/api/auth/callback"
-        # allowedSubjects は hokan-keycloak/values.yaml から取得。イメージは chart の appVersion に従う。
+        # issuer / clientId / allowedSubjects は hokan-oidc/values.yaml から取得。イメージは chart の appVersion に従う。
         allowedEmails: []
       cookieSecure: "true"
     mcp:
