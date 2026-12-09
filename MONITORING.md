@@ -258,17 +258,14 @@ drop-in の削除と K3s 再起動で監査引数を外し、生ログは保持�
 API が起動しない場合はホストの root 復旧経路から同じ drop-in を外して K3s を再起動する。
 Alloy は保存した Loki / Prometheus 設定の backup を validate して復元する。
 
-### SSH / sudo、Keycloak、Grafana
+### SSH / sudo、Grafana
 
 | 対象 | 記録・参照先 | 保持と制約 |
 |---|---|---|
 | SSH / sudo | ホストの journal と `/var/log/*.log` を既存 Alloy で Loki に収集 | Loki は14日。ユーザー・接続元・sudo の対象コマンドを調べる。共有 OS ユーザーの利用者識別や全対話操作の録画は提供しない |
-| Keycloak | master / pke のユーザーイベントと管理イベントを DB に保存し、Admin Console / Admin REST API で参照 | Terraform の [events.tf](terraform/keycloak/events.tf) と realm attributes で両方30日。管理イベントの representation は保存しない。Loki への独立した監査転送は行わない |
 | Grafana | Kubernetes Alloy が収集する通常のアプリログ | Loki は14日。ログに現れる認証失敗やエラーの調査に使う。全操作の監査記録とは扱わない |
 
-Keycloak の管理イベントには操作主体、対象 resource path、操作種別、結果を記録する。
-`events_expiration` はユーザーイベント用、realm の `adminEventsExpiration` は管理イベント用なので両方を設定する。
-ユーザーイベントの details や SSH / sudo のコマンド引数にも機密値が混じり得るため、ログの閲覧者を管理者に限定し、ログへ残る引数に秘密値を渡さない。
+SSH / sudo のコマンド引数にも機密値が混じり得るため、ログの閲覧者を管理者に限定し、ログへ残る引数に秘密値を渡さない。
 Grafana の専用 audit 機能は [Enterprise / Cloud の機能](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/audit-grafana/) であり、通常ログの収集だけでは同等の証跡を保証しない。
 
 ## 障害を切り分ける

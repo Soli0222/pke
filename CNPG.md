@@ -7,7 +7,7 @@ PKE の CloudNativePG（CNPG）は、natsume のアプリ用 PostgreSQL を管�
 
 ## DB の構成
 
-CNPG operator は両クラスタに導入する。アプリ用の DB は natsume、Grafana・Keycloak・ntfy の DB は meruto に置く。
+CNPG operator は両クラスタに導入する。アプリ用の DB は natsume、Grafana・ntfy の DB は meruto に置く。
 すべて `instances: 1`、StorageClass は `topolvm` で、ノード障害時の自動フェイルオーバー用 replica はない。
 両クラスタともノードが1台のため、Cluster に配置先を指定しない。
 TopoLVM の PV は作成したノードから動かない。ノードを追加して DB を別のノードへ移すときは、新しい名前の Cluster をバックアップから復元して切り替える。
@@ -27,9 +27,8 @@ meruto の DB は次のとおり。
 |---|---|---|---|---|---|
 | grafana | `grafana-db` | `grafana` | 10Gi | base backup + WAL archive | 日曜 03:00 |
 | ntfy | `ntfy-db` | `ntfy` | 5Gi | base backup + WAL archive | 日曜 04:00 |
-| keycloak | `keycloak-db` | `keycloak` | 5Gi | base backup + WAL archive | 日曜 04:15 |
 
-定義は [natsume の各アプリ](flux/clusters/natsume/apps/) と meruto の [Grafana](flux/clusters/meruto/apps/grafana/)・[ntfy](flux/clusters/meruto/apps/ntfy/)・[Keycloak](flux/clusters/meruto/apps/keycloak/) の `cluster.yaml` にある。
+定義は [natsume の各アプリ](flux/clusters/natsume/apps/) と meruto の [Grafana](flux/clusters/meruto/apps/grafana/)・[ntfy](flux/clusters/meruto/apps/ntfy/) の `cluster.yaml` にある。
 operator / Barman Cloud plugin のバージョンは [cnpg](flux/clusters/natsume/apps/cnpg/)、DB image と PostgreSQL 設定は各 Cluster を参照する。
 Misskey の image には PGroonga が必要で、復元先にも同じ拡張と対応する PostgreSQL major version を用意する。
 Misskey は `pgroonga_wal_resource_manager` を preload し、`pgroonga.enable_wal_resource_manager=on` で PostgreSQL の WAL に PGroonga の更新を記録する。

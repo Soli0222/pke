@@ -9,7 +9,7 @@
 作業端末に kubectl、Python 3.9 以降、PyYAML、cryptography 42 以降が必要。
 `scripts/emergency-access.py` は指定した管理 context で CSR を作成・承認し、別の証明書で kubectl を1回実行する。
 API と証明書署名機能が利用可能であることが前提になる。
-Keycloak は使わない。API・署名経路も停止した場合は、非公開手順の最終管理資格情報またはホストコンソールへ切り替える。
+外部 IdP は使わない。API・署名経路も停止した場合は、非公開手順の最終管理資格情報またはホストコンソールへ切り替える。
 
 ```sh
 python3 scripts/emergency-access.py \
