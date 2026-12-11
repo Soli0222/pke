@@ -159,7 +159,7 @@ jobs:
           if-no-files-found: error
 
       - name: Sticky PR comment
-        uses: marocchino/sticky-pull-request-comment@v3.0.5
+        uses: marocchino/sticky-pull-request-comment@v4.0.0
         with:
           header: flux-diff/${{ matrix.cluster }}/${{ matrix.resource }}
           message: ${{ steps.comment.outputs.message }}
