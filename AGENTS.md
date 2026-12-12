@@ -83,7 +83,7 @@ operator の存在だけで DB の存在を判断しない。
 メトリクスの `cluster` は Kubernetes クラスタ、`cnpg_cluster` は DB 名に使う。
 Alloy の共通 relabel 経路と、ルールの入力 matcher・出力 label・保存先 prefix の分離を維持する。
 共通ルールの定義は `charts/monitoring-rules/`、クラスタ別設定は各 `apps/monitoring-rules/` に置く。
-本番への障害注入・合成通知テストは実施しない。
+本番への障害注入は実施しない。本番への合成通知テストは通常実施せず、ユーザーが明示的に依頼した場合のみ、影響のない一時ルールで行い確認後に必ず削除する。
 
 ## 検証と反映
 
