@@ -112,7 +112,7 @@
         },
         "options": {
           "mode": "markdown",
-          "content": "**収集元 `$cluster` → Alloy → Mimir / Ruler → Alertmanager → ntfy**\n\nMimir・Loki・通知基盤はnatsumeで共用します。下段の通知指標は全クラスタ合算です。ntfyの受付は端末への配送保証ではありません。"
+          "content": "**収集元 `$cluster` → Alloy → Mimir / Ruler → Alertmanager → Slack**\n\nMimir・Loki・Alertmanagerはmerutoで共用します。下段の通知指標は全クラスタ合算です。通知試行数は端末への到達保証ではありません。"
         }
       },
       {
@@ -1331,7 +1331,7 @@
       {
         "id": 30,
         "type": "row",
-        "title": "共通基盤・通知 / natsume（全クラスタ合算）",
+        "title": "共通基盤・通知 / meruto（全クラスタ合算）",
         "collapsed": false,
         "gridPos": {
           "x": 0,
@@ -1387,7 +1387,7 @@
         "gridPos": {
           "x": 0,
           "y": 56,
-          "w": 6,
+          "w": 8,
           "h": 4
         },
         "id": 31,
@@ -1421,7 +1421,7 @@
         ],
         "title": "Mimir scrape",
         "type": "stat",
-        "description": "natsume上の共通基盤。収集元clusterの選択とは独立です。欠測は未確認。"
+        "description": "meruto上の共通基盤。収集元clusterの選択とは独立です。欠測は未確認。"
       },
       {
         "datasource": {
@@ -1467,9 +1467,9 @@
           "overrides": []
         },
         "gridPos": {
-          "x": 6,
+          "x": 8,
           "y": 56,
-          "w": 6,
+          "w": 8,
           "h": 4
         },
         "id": 32,
@@ -1503,7 +1503,7 @@
         ],
         "title": "Loki scrape",
         "type": "stat",
-        "description": "natsume上の共通基盤。収集元clusterの選択とは独立です。欠測は未確認。"
+        "description": "meruto上の共通基盤。収集元clusterの選択とは独立です。欠測は未確認。"
       },
       {
         "datasource": {
@@ -1549,9 +1549,9 @@
           "overrides": []
         },
         "gridPos": {
-          "x": 12,
+          "x": 16,
           "y": 56,
-          "w": 6,
+          "w": 8,
           "h": 4
         },
         "id": 33,
@@ -1585,89 +1585,7 @@
         ],
         "title": "Alertmanager設定読込",
         "type": "stat",
-        "description": "natsume上の共通基盤。収集元clusterの選択とは独立です。欠測は未確認。"
-      },
-      {
-        "datasource": {
-          "type": "prometheus",
-          "uid": "cfkr3kwq69r7ke"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "noValue": "未確認",
-            "color": {
-              "mode": "palette-classic"
-            },
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "blue",
-                  "value": null
-                }
-              ]
-            },
-            "mappings": [
-              {
-                "type": "value",
-                "options": {
-                  "-1": {
-                    "text": "欠測 / 未確認",
-                    "color": "orange"
-                  },
-                  "0": {
-                    "text": "失敗",
-                    "color": "red"
-                  },
-                  "1": {
-                    "text": "取得成功",
-                    "color": "green"
-                  }
-                }
-              }
-            ]
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "x": 18,
-          "y": 56,
-          "w": 6,
-          "h": 4
-        },
-        "id": 34,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "none",
-          "justifyMode": "center",
-          "orientation": "auto",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "textMode": "auto"
-        },
-        "targets": [
-          {
-            "refId": "A",
-            "datasource": {
-              "type": "prometheus",
-              "uid": "cfkr3kwq69r7ke"
-            },
-            "expr": "min(up{cluster=\"natsume\",job=\"ntfy\"})",
-            "legendFormat": "",
-            "instant": true,
-            "range": false,
-            "format": "time_series"
-          }
-        ],
-        "title": "ntfy scrape",
-        "type": "stat",
-        "description": "natsume上の共通基盤。収集元clusterの選択とは独立です。欠測は未確認。"
+        "description": "meruto上の共通基盤。収集元clusterの選択とは独立です。欠測は未確認。"
       },
       {
         "datasource": {
@@ -1814,13 +1732,13 @@
               "type": "prometheus",
               "uid": "cfkr3kwq69r7ke"
             },
-            "expr": "sum(rate(cortex_alertmanager_notifications_total{cluster=\"meruto\",job=\"mimir\",integration=\"webhook\"}[$__rate_interval]))",
-            "legendFormat": "webhook attempts",
+            "expr": "sum(rate(cortex_alertmanager_notifications_total{cluster=\"meruto\",job=\"mimir\",integration=\"slack\"}[$__rate_interval]))",
+            "legendFormat": "slack attempts",
             "range": true,
             "instant": false
           }
         ],
-        "title": "Alertmanager → webhook / 秒（全クラスタ）",
+        "title": "Alertmanager → Slack / 秒（全クラスタ）",
         "type": "timeseries",
         "gridPos": {
           "x": 12,
@@ -1828,174 +1746,7 @@
           "w": 12,
           "h": 8
         },
-        "description": "現在のntfy経路であるwebhookの通知試行数。古いslack counterは除外。失敗counterは未収集のため成功数とは表記しません。受信端末への配送保証ではありません。"
-      },
-      {
-        "datasource": {
-          "type": "prometheus",
-          "uid": "cfkr3kwq69r7ke"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "short",
-            "noValue": "未確認",
-            "color": {
-              "mode": "palette-classic"
-            },
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "blue",
-                  "value": null
-                }
-              ]
-            }
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "x": 0,
-          "y": 68,
-          "w": 12,
-          "h": 5
-        },
-        "id": 38,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "none",
-          "justifyMode": "center",
-          "orientation": "auto",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "textMode": "auto"
-        },
-        "targets": [
-          {
-            "refId": "A",
-            "datasource": {
-              "type": "prometheus",
-              "uid": "cfkr3kwq69r7ke"
-            },
-            "expr": "sum(increase(ntfy_messages_published_success{cluster=\"natsume\",job=\"ntfy\"}[$__range]))",
-            "legendFormat": "受付成功",
-            "instant": true,
-            "range": false,
-            "format": "time_series"
-          },
-          {
-            "refId": "B",
-            "datasource": {
-              "type": "prometheus",
-              "uid": "cfkr3kwq69r7ke"
-            },
-            "expr": "sum(increase(ntfy_messages_published_failure{cluster=\"natsume\",job=\"ntfy\"}[$__range]))",
-            "legendFormat": "受付失敗",
-            "instant": true,
-            "range": false,
-            "format": "time_series"
-          }
-        ],
-        "title": "ntfyのpublish増分（表示期間・全用途）",
-        "type": "stat",
-        "description": "ntfy全用途のpublish counter増分。topic・送信元ラベルがないため、アラート通知だけの成功数や端末への配送数ではありません。counter欠測は未確認。"
-      },
-      {
-        "datasource": {
-          "type": "prometheus",
-          "uid": "cfkr3kwq69r7ke"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "reqps",
-            "noValue": "未確認",
-            "color": {
-              "mode": "palette-classic"
-            },
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "blue",
-                  "value": null
-                }
-              ]
-            },
-            "custom": {
-              "axisLabel": "",
-              "axisPlacement": "auto",
-              "drawStyle": "line",
-              "fillOpacity": 8,
-              "gradientMode": "none",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "lineInterpolation": "linear",
-              "lineWidth": 1,
-              "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
-              "showPoints": "never",
-              "spanNulls": false,
-              "stacking": {
-                "group": "A",
-                "mode": "none"
-              },
-              "thresholdsStyle": {
-                "mode": "off"
-              }
-            }
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "x": 12,
-          "y": 68,
-          "w": 12,
-          "h": 5
-        },
-        "id": 39,
-        "options": {
-          "legend": {
-            "calcs": [
-              "lastNotNull",
-              "mean",
-              "max"
-            ],
-            "displayMode": "table",
-            "placement": "bottom",
-            "showLegend": true
-          },
-          "tooltip": {
-            "mode": "multi",
-            "sort": "desc"
-          }
-        },
-        "targets": [
-          {
-            "refId": "A",
-            "datasource": {
-              "type": "prometheus",
-              "uid": "cfkr3kwq69r7ke"
-            },
-            "expr": "sum by(http_code) (rate(ntfy_http_requests_total{cluster=\"natsume\",job=\"ntfy\",http_method=\"POST\"}[$__rate_interval]))",
-            "legendFormat": "HTTP {{http_code}}",
-            "instant": false,
-            "range": true,
-            "format": "time_series"
-          }
-        ],
-        "title": "ntfy POST応答 / 秒（全用途）",
-        "type": "timeseries",
-        "description": "アラート専用ではありません。HTTP応答とpublish受付を併せて確認してください。"
+        "description": "現在のSlack経路の通知試行数。過去のwebhook counterは除外。失敗counterは未収集のため成功数とは表記しません。通知の到達保証ではありません。"
       },
       {
         "id": 40,
@@ -2003,13 +1754,13 @@
         "title": "確認できる範囲",
         "gridPos": {
           "x": 0,
-          "y": 73,
+          "y": 68,
           "w": 24,
           "h": 4
         },
         "options": {
           "mode": "markdown",
-          "content": "主要収集経路と期待ルールグループは設定から生成します。個別アプリの全exporter消失を保証する一覧ではありません。\n\n発火・抑制中のアラートは **[Grafana Alerting](/alerting/list)** でMimir / Alertmanagerを選んで確認してください。空のalertlistは監視経路正常の証明に使いません。natsume全断時の独立通知経路はありません。"
+          "content": "主要収集経路と期待ルールグループは設定から生成します。個別アプリの全exporter消失を保証する一覧ではありません。\n\n発火・抑制中のアラートは **[Grafana Alerting](/alerting/list)** でMimir / Alertmanagerを選んで確認してください。空のalertlistは監視経路正常の証明に使いません。meruto全断時の独立通知経路はありません。"
         }
       }
     ]

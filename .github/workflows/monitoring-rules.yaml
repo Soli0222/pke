@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - 'charts/monitoring-rules/**'
-      - 'charts/ntfy/**'
       - 'charts/blackbox-exporter-probes/**'
       - 'flux/clusters/**'
       - 'ansible/inventories/**'
@@ -15,7 +14,7 @@ on:
       - 'scripts/validate-falco.py'
       - 'scripts/*monitoring*'
       - 'scripts/validate-blackbox-rules.py'
-      - 'scripts/validate-ntfy-alerts.py'
+      - 'scripts/validate-slack-alerts.py'
       - 'scripts/validate_alert_inhibition.py'
       - '.github/workflows/monitoring-rules.yaml'
   workflow_dispatch:
@@ -44,5 +43,5 @@ jobs:
         run: python3 scripts/test-monitoring-inventory.py
       - name: Validate probe absence with real Alloy and promtool
         run: python3 scripts/validate-blackbox-rules.py
-      - name: Validate routing, inhibition, ntfy priority and credentials rotation locally
-        run: python3 scripts/validate-ntfy-alerts.py
+      - name: Validate routing, inhibition, and Slack payload delivery locally
+        run: python3 scripts/validate-slack-alerts.py
