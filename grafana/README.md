@@ -133,7 +133,7 @@ Node Exporter FullとAlloyへのリンクは選択ホストと表示期間を引
 
 ## Monitoring Pipelineの期待対象
 
-`PKE / Monitoring Pipeline`は収集元・評価対象のclusterを選び、natsumeで共用するMimir / Loki / Alertmanager / ntfyと区別して表示する。
+`PKE / Monitoring Pipeline`は収集元・評価対象のclusterを選び、merutoで共用するMimir / Loki / Alertmanagerと区別して表示する。
 主要収集経路はKubernetes Alloy、API、kube-state-metrics、収集設定があるCoreDNSと、inventoryにある各ホストのAlloy / node exporter / kubelet / cAdvisor / etcdである。
 各アプリexporterの完全な期待一覧ではなく、全jobの実測scrape失敗は別表で確認する。
 
@@ -158,10 +158,9 @@ Alloyの最終送信・Rulerの最終評価も、自己監視系列自体が120�
 固定の正常件数では判定せず、対象が消えても期待一覧へ欠測として残す。
 この120秒・5分は画面上の確認基準であり、通知ルールの閾値やforを変更しない。
 
-Rulerのサーバーmetricは`cluster=natsume`で取得し、保存先の`rule_group`に含まれるcluster prefixで評価対象を選ぶ。
+Rulerのサーバーmetricは`cluster=meruto`で取得し、保存先の`rule_group`に含まれるcluster prefixで評価対象を選ぶ。
 共通基盤と通知は全クラスタ合算である。
-webhook通知の試行数から過去のslack系列を除外し、未収集の失敗counterを0で補完して成功数を作らない。
-ntfyのpublish counterは全用途合算の受付実績で、topic別・アラート専用の値でも、受信端末への配送保証でもない。
+Slack通知の試行数から過去のwebhook系列を除外し、未収集の失敗counterを0で補完して成功数を作らない。
 発火・抑制の状態はGrafana AlertingのMimir / Alertmanagerで確認し、空のalertlistを正常の証明には使わない。
 
 ## Overviewと調査リンク

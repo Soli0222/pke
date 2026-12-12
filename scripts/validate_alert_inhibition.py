@@ -14,6 +14,7 @@ from monitoring_rule_tools import run
 def validate_inhibition(config, out, image):
     local = copy.deepcopy(config)
     for receiver in local["receivers"]:
+        receiver.pop("slack_configs", None)
         receiver["webhook_configs"] = [
             {"url": "http://127.0.0.1:9/unused", "send_resolved": True}
         ]

@@ -69,9 +69,9 @@ data:
       rule_namespace_selector { match_labels = {} }
     }
 
-    remote.kubernetes.secret "ntfy_publish" {
+    remote.kubernetes.secret "slack_webhook" {
       namespace      = "alloy"
-      name           = "ntfy-alertmanager"
+      name           = "alertmanager-slack-webhook"
       poll_frequency = "1m"
     }
 
@@ -84,7 +84,7 @@ data:
         global:
           resolve_timeout: 5m
         route:
-          receiver: ntfy_pke_default
+          receiver: slack_natsume_default
           group_by:
           - cluster
           - alertname
@@ -94,35 +94,35 @@ data:
           group_interval: 5m
           repeat_interval: 12h
           routes:
-          - receiver: ntfy_natsume_default
+          - receiver: slack_natsume_default
             matchers:
             - cluster="natsume"
             routes:
-            - receiver: ntfy_natsume_critical
+            - receiver: slack_natsume_critical
               matchers:
               - severity="critical"
               repeat_interval: 1h
-            - receiver: ntfy_natsume_warning
+            - receiver: slack_natsume_warning
               matchers:
               - severity="warning"
               repeat_interval: 12h
-          - receiver: ntfy_meruto_default
+          - receiver: slack_meruto_default
             matchers:
             - cluster="meruto"
             routes:
-            - receiver: ntfy_meruto_critical
+            - receiver: slack_meruto_critical
               matchers:
               - severity="critical"
               repeat_interval: 1h
-            - receiver: ntfy_meruto_warning
+            - receiver: slack_meruto_warning
               matchers:
               - severity="warning"
               repeat_interval: 12h
-          - receiver: ntfy_pke_critical
+          - receiver: slack_natsume_critical
             matchers:
             - severity="critical"
             repeat_interval: 1h
-          - receiver: ntfy_pke_warning
+          - receiver: slack_natsume_warning
             matchers:
             - severity="warning"
             repeat_interval: 12h
@@ -219,78 +219,120 @@ data:
           - job
           - instance
         receivers:
-        - name: ntfy_natsume_critical
-          webhook_configs:
-          - url: https://ntfy.pstr.space/natsume-alerts?template=alertmanager&tags=rotating_light
+        - name: slack_natsume_critical
+          slack_configs:
+          - api_url: ` + remote.kubernetes.secret.slack_webhook.data["natsume-url"] + `
             send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
-        - name: ntfy_natsume_warning
-          webhook_configs:
-          - url: https://ntfy.pstr.space/natsume-alerts?template=alertmanager&tags=warning
+            color: '{{ if eq .Status "resolved" }}good{{ else }}danger{{ end }}'
+            title: '{{ if eq .Status "resolved" }}Resolved{{ else }}Firing{{ end }}: {{ or .CommonLabels.cluster "pke" }} / {{ .CommonLabels.alertname }}'
+            text: |-
+              Status: {{ .Status }} | Severity: {{ or .CommonLabels.severity "none" }} | Cluster: {{ or .CommonLabels.cluster "pke" }}{{ if .CommonLabels.namespace }} | Namespace: {{ .CommonLabels.namespace }}{{ end }}
+              {{ range .Alerts }}
+              {{- if .Annotations.summary }}*Summary:* {{ .Annotations.summary }}
+              {{ end -}}
+              {{- if .Annotations.description }}*Description:* {{ .Annotations.description }}
+              {{ end -}}
+              {{- if .Annotations.panel_url }}*Grafana:* {{ .Annotations.panel_url }}
+              {{ else if .Annotations.dashboard_url }}*Grafana:* {{ .Annotations.dashboard_url }}
+              {{ end -}}
+              {{- if .Annotations.runbook_url }}*Runbook:* {{ .Annotations.runbook_url }}
+              {{ end }}
+              {{ end }}
+        - name: slack_natsume_warning
+          slack_configs:
+          - api_url: ` + remote.kubernetes.secret.slack_webhook.data["natsume-url"] + `
             send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
-        - name: ntfy_natsume_default
-          webhook_configs:
-          - url: https://ntfy.pstr.space/natsume-alerts?template=alertmanager&tags=information_source
+            color: '{{ if eq .Status "resolved" }}good{{ else }}warning{{ end }}'
+            title: '{{ if eq .Status "resolved" }}Resolved{{ else }}Firing{{ end }}: {{ or .CommonLabels.cluster "pke" }} / {{ .CommonLabels.alertname }}'
+            text: |-
+              Status: {{ .Status }} | Severity: {{ or .CommonLabels.severity "none" }} | Cluster: {{ or .CommonLabels.cluster "pke" }}{{ if .CommonLabels.namespace }} | Namespace: {{ .CommonLabels.namespace }}{{ end }}
+              {{ range .Alerts }}
+              {{- if .Annotations.summary }}*Summary:* {{ .Annotations.summary }}
+              {{ end -}}
+              {{- if .Annotations.description }}*Description:* {{ .Annotations.description }}
+              {{ end -}}
+              {{- if .Annotations.panel_url }}*Grafana:* {{ .Annotations.panel_url }}
+              {{ else if .Annotations.dashboard_url }}*Grafana:* {{ .Annotations.dashboard_url }}
+              {{ end -}}
+              {{- if .Annotations.runbook_url }}*Runbook:* {{ .Annotations.runbook_url }}
+              {{ end }}
+              {{ end }}
+        - name: slack_natsume_default
+          slack_configs:
+          - api_url: ` + remote.kubernetes.secret.slack_webhook.data["natsume-url"] + `
             send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
-        - name: ntfy_meruto_critical
-          webhook_configs:
-          - url: https://ntfy.pstr.space/meruto-alerts?template=alertmanager&tags=rotating_light
+            color: '{{ if eq .Status "resolved" }}good{{ else }}#439FE0{{ end }}'
+            title: '{{ if eq .Status "resolved" }}Resolved{{ else }}Firing{{ end }}: {{ or .CommonLabels.cluster "pke" }} / {{ .CommonLabels.alertname }}'
+            text: |-
+              Status: {{ .Status }} | Severity: {{ or .CommonLabels.severity "none" }} | Cluster: {{ or .CommonLabels.cluster "pke" }}{{ if .CommonLabels.namespace }} | Namespace: {{ .CommonLabels.namespace }}{{ end }}
+              {{ range .Alerts }}
+              {{- if .Annotations.summary }}*Summary:* {{ .Annotations.summary }}
+              {{ end -}}
+              {{- if .Annotations.description }}*Description:* {{ .Annotations.description }}
+              {{ end -}}
+              {{- if .Annotations.panel_url }}*Grafana:* {{ .Annotations.panel_url }}
+              {{ else if .Annotations.dashboard_url }}*Grafana:* {{ .Annotations.dashboard_url }}
+              {{ end -}}
+              {{- if .Annotations.runbook_url }}*Runbook:* {{ .Annotations.runbook_url }}
+              {{ end }}
+              {{ end }}
+        - name: slack_meruto_critical
+          slack_configs:
+          - api_url: ` + remote.kubernetes.secret.slack_webhook.data["meruto-url"] + `
             send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
-        - name: ntfy_meruto_warning
-          webhook_configs:
-          - url: https://ntfy.pstr.space/meruto-alerts?template=alertmanager&tags=warning
+            color: '{{ if eq .Status "resolved" }}good{{ else }}danger{{ end }}'
+            title: '{{ if eq .Status "resolved" }}Resolved{{ else }}Firing{{ end }}: {{ or .CommonLabels.cluster "pke" }} / {{ .CommonLabels.alertname }}'
+            text: |-
+              Status: {{ .Status }} | Severity: {{ or .CommonLabels.severity "none" }} | Cluster: {{ or .CommonLabels.cluster "pke" }}{{ if .CommonLabels.namespace }} | Namespace: {{ .CommonLabels.namespace }}{{ end }}
+              {{ range .Alerts }}
+              {{- if .Annotations.summary }}*Summary:* {{ .Annotations.summary }}
+              {{ end -}}
+              {{- if .Annotations.description }}*Description:* {{ .Annotations.description }}
+              {{ end -}}
+              {{- if .Annotations.panel_url }}*Grafana:* {{ .Annotations.panel_url }}
+              {{ else if .Annotations.dashboard_url }}*Grafana:* {{ .Annotations.dashboard_url }}
+              {{ end -}}
+              {{- if .Annotations.runbook_url }}*Runbook:* {{ .Annotations.runbook_url }}
+              {{ end }}
+              {{ end }}
+        - name: slack_meruto_warning
+          slack_configs:
+          - api_url: ` + remote.kubernetes.secret.slack_webhook.data["meruto-url"] + `
             send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
-        - name: ntfy_meruto_default
-          webhook_configs:
-          - url: https://ntfy.pstr.space/meruto-alerts?template=alertmanager&tags=information_source
+            color: '{{ if eq .Status "resolved" }}good{{ else }}warning{{ end }}'
+            title: '{{ if eq .Status "resolved" }}Resolved{{ else }}Firing{{ end }}: {{ or .CommonLabels.cluster "pke" }} / {{ .CommonLabels.alertname }}'
+            text: |-
+              Status: {{ .Status }} | Severity: {{ or .CommonLabels.severity "none" }} | Cluster: {{ or .CommonLabels.cluster "pke" }}{{ if .CommonLabels.namespace }} | Namespace: {{ .CommonLabels.namespace }}{{ end }}
+              {{ range .Alerts }}
+              {{- if .Annotations.summary }}*Summary:* {{ .Annotations.summary }}
+              {{ end -}}
+              {{- if .Annotations.description }}*Description:* {{ .Annotations.description }}
+              {{ end -}}
+              {{- if .Annotations.panel_url }}*Grafana:* {{ .Annotations.panel_url }}
+              {{ else if .Annotations.dashboard_url }}*Grafana:* {{ .Annotations.dashboard_url }}
+              {{ end -}}
+              {{- if .Annotations.runbook_url }}*Runbook:* {{ .Annotations.runbook_url }}
+              {{ end }}
+              {{ end }}
+        - name: slack_meruto_default
+          slack_configs:
+          - api_url: ` + remote.kubernetes.secret.slack_webhook.data["meruto-url"] + `
             send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
-        - name: ntfy_pke_critical
-          webhook_configs:
-          - url: https://ntfy.pstr.space/pke-alerts?template=alertmanager&tags=rotating_light
-            send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
-        - name: ntfy_pke_warning
-          webhook_configs:
-          - url: https://ntfy.pstr.space/pke-alerts?template=alertmanager&tags=warning
-            send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
-        - name: ntfy_pke_default
-          webhook_configs:
-          - url: https://ntfy.pstr.space/pke-alerts?template=alertmanager&tags=information_source
-            send_resolved: true
-            http_config:
-              authorization:
-                type: Bearer
-                credentials: ` + remote.kubernetes.secret.ntfy_publish.data["token"] + `
+            color: '{{ if eq .Status "resolved" }}good{{ else }}#439FE0{{ end }}'
+            title: '{{ if eq .Status "resolved" }}Resolved{{ else }}Firing{{ end }}: {{ or .CommonLabels.cluster "pke" }} / {{ .CommonLabels.alertname }}'
+            text: |-
+              Status: {{ .Status }} | Severity: {{ or .CommonLabels.severity "none" }} | Cluster: {{ or .CommonLabels.cluster "pke" }}{{ if .CommonLabels.namespace }} | Namespace: {{ .CommonLabels.namespace }}{{ end }}
+              {{ range .Alerts }}
+              {{- if .Annotations.summary }}*Summary:* {{ .Annotations.summary }}
+              {{ end -}}
+              {{- if .Annotations.description }}*Description:* {{ .Annotations.description }}
+              {{ end -}}
+              {{- if .Annotations.panel_url }}*Grafana:* {{ .Annotations.panel_url }}
+              {{ else if .Annotations.dashboard_url }}*Grafana:* {{ .Annotations.dashboard_url }}
+              {{ end -}}
+              {{- if .Annotations.runbook_url }}*Runbook:* {{ .Annotations.runbook_url }}
+              {{ end }}
+              {{ end }}
         `
       alertmanagerconfig_selector { match_labels = {} }
       alertmanagerconfig_namespace_selector { match_labels = {} }

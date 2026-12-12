@@ -94,7 +94,7 @@ Alloy の共通 relabel 経路と、ルールの入力 matcher・出力 label・
 | Ansible | 対象 playbook の `--syntax-check`、対象ホストを限定した `--check --diff` |
 | Helmfile | environment ごとの template / diff。1Password を使うため認証情報を出力しない |
 | Flux / chart | 対象クラスタの Kustomize build、chart の lint / render、CI の `flux-diff` と `chart-version-guard` |
-| 監視ルール・通知 | `scripts/validate-monitoring-rules.py`、`scripts/validate-ntfy-alerts.py` |
+| 監視ルール・通知 | `scripts/validate-monitoring-rules.py`、`scripts/validate-slack-alerts.py` |
 | Alloy のラベル・ホスト収集 | `scripts/validate-cluster-labels.py` |
 | Terraform | 対象ディレクトリで fmt / validate / plan |
 | 文書 | 設定との整合、リンクとコマンドの確認、`git diff --check` |

@@ -70,11 +70,11 @@ def main():
     stalled_rule = copy.deepcopy(healthy)
     stalled_rule[len(up) + len(remote) + missing_index]['values'] = '0+0x10'
     case('rule telemetry present but evaluation stopped', stalled_rule, [check(5, 1, 'meruto', time='10m'), check(5, 0, 'natsume', time='10m')])
-    case('historical slack traffic and webhook reset are not current sends', [
-        metric('cortex_alertmanager_notifications_total', {'cluster': 'meruto', 'job': 'mimir', 'integration': 'slack'}, '10+100x5'),
-        metric('cortex_alertmanager_notifications_total', {'cluster': 'meruto', 'job': 'mimir', 'integration': 'webhook'}, '100 100 0 0 0 0'),
+    case('historical webhook traffic and slack reset are not current sends', [
+        metric('cortex_alertmanager_notifications_total', {'cluster': 'meruto', 'job': 'mimir', 'integration': 'webhook'}, '10+100x5'),
+        metric('cortex_alertmanager_notifications_total', {'cluster': 'meruto', 'job': 'mimir', 'integration': 'slack'}, '100 100 0 0 0 0'),
     ], [check(37, 0, 'natsume'), check(37, 0, 'meruto')])
-    case('missing notification counters are not successful zero', [], [check(36, None), check(37, None), check(38, None)])
+    case('missing notification counters are not successful zero', [], [check(36, None), check(37, None)])
     payload = yaml.safe_dump({'rule_files': [], 'evaluation_interval': '1m', 'tests': tests})
     subprocess.run(['docker', 'run', '--rm', '-i', '--network', 'none', '--entrypoint', '/bin/sh', 'prom/prometheus:v3.5.0', '-c', 'cat > /tmp/test.yaml && promtool test rules /tmp/test.yaml'], input=payload, text=True, check=True)
     print(f'Pipeline: {len(tests)} semantic cases passed')
