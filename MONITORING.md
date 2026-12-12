@@ -33,6 +33,7 @@ flowchart LR
 | アプリ固有のアラート・収集 | 各アプリの PrometheusRule / ServiceMonitor / PodMonitor / Probe |
 | 通知経路と抑制 | meruto Alloy の `mimir.alerts.kubernetes.global_config` |
 | Slack Webhook Secret 同期 | [meruto Alloy OnePasswordItem](flux/clusters/meruto/apps/alloy/onepassworditem.yaml) |
+| Hermes Alert Relay Secret 同期 | [meruto Alloy Hermes Relay OnePasswordItem](flux/clusters/meruto/apps/alloy/onepassworditem-hermes-relay.yaml) |
 
 ホストと natsume は mTLS で `https://mimir.pstr.space/api/v1/push`、`https://loki.pstr.space/loki/api/v1/push`、`https://tempo.pstr.space/v1/traces` に送信する。
 これらは lune-02 を経由して meruto の Traefik で受け、natsume の CA でクライアント証明書を検証する。meruto の Alloy はクラスタ内の Service に送る。
@@ -97,6 +98,7 @@ grouping は `cluster / alertname / namespace / severity`、初回待機は30秒
 |---|---|
 | `alertmanager-slack-webhook.natsume-url` | `#alerts-natsume` の Incoming Webhook URL。`alloy/alertmanager-slack-webhook` へ同期 |
 | `alertmanager-slack-webhook.meruto-url` | `#alerts-meruto` の Incoming Webhook URL。同じ Secret へ同期 |
+| `alertmanager-hermes-relay.token` | `hermes-alert-relay`（`agent-vm` Namespace）への並走 Webhook Bearer トークン。`alloy/alertmanager-hermes-relay` へ同期 |
 
 Incoming Webhook URL を更新・ローテーションする順序は次の通り。
 

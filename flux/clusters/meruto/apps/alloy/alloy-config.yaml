@@ -75,6 +75,12 @@ data:
       poll_frequency = "1m"
     }
 
+    remote.kubernetes.secret "hermes_relay" {
+      namespace      = "alloy"
+      name           = "alertmanager-hermes-relay"
+      poll_frequency = "1m"
+    }
+
     mimir.alerts.kubernetes "default" {
       address = "http://mimir.mimir:8080"
       http_headers = {
@@ -94,6 +100,9 @@ data:
           group_interval: 5m
           repeat_interval: 12h
           routes:
+          - receiver: hermes_alert_relay
+            continue: true
+            repeat_interval: 1h
           - receiver: slack_natsume_default
             matchers:
             - cluster="natsume"
@@ -126,6 +135,7 @@ data:
             matchers:
             - severity="warning"
             repeat_interval: 12h
+          - receiver: slack_natsume_default
         inhibit_rules:
         - source_matchers:
           - alertname="KubePersistentVolumeSpaceCritical"
@@ -333,6 +343,14 @@ data:
               {{- if .Annotations.runbook_url }}*Runbook:* {{ .Annotations.runbook_url }}
               {{ end }}
               {{ end }}
+        - name: hermes_alert_relay
+          webhook_configs:
+          - url: http://hermes-alert-relay.agent-vm.svc.cluster.local:8645/webhook
+            send_resolved: true
+            http_config:
+              authorization:
+                type: Bearer
+                credentials: ` + remote.kubernetes.secret.hermes_relay.data["token"] + `
         `
       alertmanagerconfig_selector { match_labels = {} }
       alertmanagerconfig_namespace_selector { match_labels = {} }

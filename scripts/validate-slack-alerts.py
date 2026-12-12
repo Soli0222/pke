@@ -48,7 +48,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(length).decode()
-        records.append({"path": self.path, "payload": json.loads(raw)})
+        records.append(
+            {
+                "path": self.path,
+                "authorization": self.headers.get("Authorization"),
+                "payload": json.loads(raw),
+            }
+        )
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"ok")
@@ -79,6 +85,9 @@ def validate_slack_delivery(parsed, out):
     local["route"]["group_interval"] = "1s"
     local["route"]["repeat_interval"] = "1h"
     for receiver in local["receivers"]:
+        if receiver["name"] == "hermes_alert_relay":
+            receiver["webhook_configs"][0]["url"] = "http://mock-slack:8080/hermes"
+            continue
         hook = receiver["slack_configs"][0]
         if receiver["name"].startswith("slack_meruto_"):
             hook["api_url"] = "http://mock-slack:8080/meruto"
@@ -219,11 +228,15 @@ def validate_slack_delivery(parsed, out):
 
         for _ in range(100):
             records = http_json(mock_base + "/records")
-            if len(records) >= len(cases):
+            slack_records = [r for r in records if r["path"] in ("/natsume", "/meruto")]
+            hermes_records = [r for r in records if r["path"] == "/hermes"]
+            if len(slack_records) >= len(cases) and len(hermes_records) >= len(cases):
                 break
             time.sleep(0.2)
         else:
-            raise AssertionError(f"Expected {len(cases)} firing notifications, got {records}")
+            raise AssertionError(
+                f"Expected {len(cases)} firing slack+hermes notifications, got {records}"
+            )
 
         resolved_alerts = [
             {
@@ -238,18 +251,37 @@ def validate_slack_delivery(parsed, out):
 
         for _ in range(100):
             records = http_json(mock_base + "/records")
-            if len(records) >= len(cases) * 2:
+            slack_records = [r for r in records if r["path"] in ("/natsume", "/meruto")]
+            hermes_records = [r for r in records if r["path"] == "/hermes"]
+            if (
+                len(slack_records) >= len(cases) * 2
+                and len(hermes_records) >= len(cases) * 2
+            ):
                 break
             time.sleep(0.2)
         else:
             raise AssertionError(
-                f"Expected {len(cases) * 2} firing+resolved notifications, got {len(records)}"
+                f"Expected {len(cases) * 2} firing+resolved notifications, got slack={len(slack_records)} hermes={len(hermes_records)}"
             )
 
         by_key = {}
-        for rec in records:
+        for rec in slack_records:
             attachment = rec["payload"]["attachments"][0]
             by_key[(rec["path"], attachment["title"])] = attachment
+
+        hermes_by_key = {}
+        for rec in hermes_records:
+            assert rec["authorization"] == "Bearer hermesrelayplaceholder000000", rec
+            payload = rec["payload"]
+            hermes_by_key[(payload["commonLabels"]["alertname"], payload["status"])] = payload
+
+        for c in cases:
+            alertname = c["labels"]["alertname"]
+            for state in ("firing", "resolved"):
+                assert (alertname, state) in hermes_by_key, (
+                    (alertname, state),
+                    list(hermes_by_key.keys()),
+                )
 
         for c in cases:
             alertname = c["labels"]["alertname"]
@@ -297,6 +329,20 @@ def main():
         assert op["metadata"]["namespace"] == "alloy"
         assert op["spec"]["itemPath"] == "vaults/Kubernetes/items/alertmanager-slack-webhook"
 
+        op_hermes = yaml.safe_load(
+            (
+                ROOT
+                / "flux/clusters/meruto/apps/alloy/onepassworditem-hermes-relay.yaml"
+            ).read_text()
+        )
+        assert op_hermes["kind"] == "OnePasswordItem"
+        assert op_hermes["metadata"]["name"] == "alertmanager-hermes-relay"
+        assert op_hermes["metadata"]["namespace"] == "alloy"
+        assert (
+            op_hermes["spec"]["itemPath"]
+            == "vaults/Kubernetes/items/alertmanager-hermes-relay"
+        )
+
         source = yaml.safe_load(
             (ROOT / "flux/clusters/meruto/apps/alloy/alloy-config.yaml").read_text()
         )["data"]["config.alloy"]
@@ -314,6 +360,10 @@ def main():
             '` + remote.kubernetes.secret.slack_webhook.data["meruto-url"] + `',
             "https://hooks.slack.com/services/T00000000/B00000000/merutoplaceholder00000000",
         )
+        alertmanager = alertmanager.replace(
+            '` + remote.kubernetes.secret.hermes_relay.data["token"] + `',
+            "hermesrelayplaceholder000000",
+        )
         assert "`" not in alertmanager
         parsed = yaml.safe_load(alertmanager)
         assert set(parsed["route"]["group_by"]) == {
@@ -322,8 +372,22 @@ def main():
             "cluster",
             "namespace",
         }
-        assert len(parsed["receivers"]) == 6
+        assert len(parsed["receivers"]) == 7
         for receiver in parsed["receivers"]:
+            if receiver["name"] == "hermes_alert_relay":
+                assert "webhook_configs" in receiver and "slack_configs" not in receiver
+                wcfg = receiver["webhook_configs"][0]
+                assert wcfg["send_resolved"] is True
+                assert (
+                    wcfg["url"]
+                    == "http://hermes-alert-relay.agent-vm.svc.cluster.local:8645/webhook"
+                )
+                assert wcfg["http_config"]["authorization"]["type"] == "Bearer"
+                assert (
+                    wcfg["http_config"]["authorization"]["credentials"]
+                    == "hermesrelayplaceholder000000"
+                )
+                continue
             assert "slack_configs" in receiver and "webhook_configs" not in receiver
             cfg = receiver["slack_configs"][0]
             assert cfg["send_resolved"] is True
@@ -378,13 +442,13 @@ def main():
                     "routes",
                     "test",
                     "--config.file=/work/alertmanager.yaml",
-                    "--verify.receivers=slack_" + receiver + "_" + suffix,
+                    "--verify.receivers=hermes_alert_relay,slack_" + receiver + "_" + suffix,
                     *labels,
                 )
 
         def repeat_contract(route, inherited="12h"):
             repeat = route.get("repeat_interval", inherited)
-            if route["receiver"].endswith("critical"):
+            if route["receiver"].endswith("critical") or route["receiver"] == "hermes_alert_relay":
                 assert repeat == "1h"
             else:
                 assert repeat == "12h"

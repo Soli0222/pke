@@ -36,6 +36,7 @@ resource "tailscale_acl" "main" {
       "tag:k8s"          = ["tag:k8s-operator"],
       "tag:muse-client"  = ["group:operation"],
       "tag:muse-server"  = ["group:operation"],
+      "tag:agent-vm"     = ["group:operation"],
     }
 
     "groups" = {
@@ -54,6 +55,11 @@ resource "tailscale_acl" "main" {
         "dst" = ["tag:service"],
         "ip"  = ["tcp:6443"],
       },
+      {
+        "src" = ["tag:agent-vm"],
+        "dst" = ["tag:service"],
+        "ip"  = ["tcp:6443"],
+      },
     ]
 
     "tests" = [
@@ -65,6 +71,17 @@ resource "tailscale_acl" "main" {
       },
       {
         "src"   = "tag:muse-server",
+        "proto" = "udp",
+        "deny"  = ["tag:service:6443"],
+      },
+      {
+        "src"    = "tag:agent-vm",
+        "proto"  = "tcp",
+        "accept" = ["tag:service:6443"],
+        "deny"   = ["tag:service:22", "tag:service:2379", "tag:service:2380", "tag:service:10250"],
+      },
+      {
+        "src"   = "tag:agent-vm",
         "proto" = "udp",
         "deny"  = ["tag:service:6443"],
       },
