@@ -21,7 +21,6 @@ resources:
 - kustomizations/mc-mirror-cronjob.yaml
 - kustomizations/mk-stream.yaml
 - kustomizations/registry.yaml
-- kustomizations/rss-fetcher.yaml
 - kustomizations/spotify-nowplaying.yaml
 - kustomizations/spotify-reblend.yaml
 - kustomizations/sui.yaml
