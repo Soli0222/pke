@@ -28,8 +28,6 @@ resources:
 - kustomizations/kubevirt.yaml
 - kustomizations/cdi-operator.yaml
 - kustomizations/cdi.yaml
-- kustomizations/mf-account-reloader-auth.yaml
-- kustomizations/mf-account-reloader.yaml
 - kustomizations/prometheus-blackbox-exporter.yaml
 - kustomizations/traefik.yaml
 - kustomizations/traefik-local.yaml
