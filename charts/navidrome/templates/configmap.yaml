@@ -55,11 +55,17 @@ data:
     {{- with .Values.config.authWindowLength }}
     AuthWindowLength = {{ . | quote }}
     {{- end }}
+    {{- if hasKey .Values.config "autoCreateUsers" }}
+    AutoCreateUsers = {{ .Values.config.autoCreateUsers }}
+    {{- end }}
     {{- if hasKey .Values.config "autoImportPlaylists" }}
     AutoImportPlaylists = {{ .Values.config.autoImportPlaylists }}
     {{- end }}
     {{- if hasKey .Values.config "autoTranscodeDownload" }}
     AutoTranscodeDownload = {{ .Values.config.autoTranscodeDownload }}
+    {{- end }}
+    {{- with .Values.config.clientIPHeader }}
+    ClientIPHeader = {{ . | quote }}
     {{- end }}
     {{- if hasKey .Values.config "defaultPlaylistPublicVisibility" }}
     DefaultPlaylistPublicVisibility = {{ .Values.config.defaultPlaylistPublicVisibility }}
@@ -111,6 +117,12 @@ data:
     {{- end }}
     {{- if hasKey .Values.config "enableDownloads" }}
     EnableDownloads = {{ .Values.config.enableDownloads }}
+    {{- end }}
+    {{- if hasKey .Values.config "enableReportRealPaths" }}
+    EnableReportRealPaths = {{ .Values.config.enableReportRealPaths }}
+    {{- end }}
+    {{- if hasKey .Values.config "hidePasswordLogin" }}
+    HidePasswordLogin = {{ .Values.config.hidePasswordLogin }}
     {{- end }}
     {{- if hasKey .Values.config "enableExternalServices" }}
     EnableExternalServices = {{ .Values.config.enableExternalServices }}
@@ -532,6 +544,9 @@ data:
     [Tags.{{ $name }}]
     {{- with $tag.aliases }}
     Aliases = [{{ range $i, $a := . }}{{ if $i }}, {{ end }}{{ $a | quote }}{{ end }}]
+    {{- end }}
+    {{- if hasKey $tag "browsable" }}
+    Browsable = {{ $tag.browsable }}
     {{- end }}
     {{- with $tag.split }}
     Split = [{{ range $i, $s := . }}{{ if $i }}, {{ end }}{{ $s | quote }}{{ end }}]

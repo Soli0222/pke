@@ -1,6 +1,6 @@
 # navidrome
 
-![Version: 2.8.2](https://img.shields.io/badge/Version-2.8.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.65.0](https://img.shields.io/badge/AppVersion-0.65.0-informational?style=flat-square)
+![Version: 2.8.3](https://img.shields.io/badge/Version-2.8.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.66.0](https://img.shields.io/badge/AppVersion-0.66.0-informational?style=flat-square)
 
 A Helm chart for Navidrome - A modern Music Server and Streamer
 
@@ -18,6 +18,7 @@ Use `config.recentlyAddedBy` instead of `config.recentlyAddedByModTime`. If only
 | config.artistImageFolder | string | `""` |  |
 | config.authRequestLimit | int | `5` |  |
 | config.authWindowLength | string | `"20s"` |  |
+| config.autoCreateUsers | bool | `true` | Allow plugin logins and ExtAuth to create users. |
 | config.autoImportPlaylists | bool | `true` |  |
 | config.autoTranscodeDownload | bool | `false` |  |
 | config.backup.count | int | `0` |  |
@@ -25,6 +26,7 @@ Use `config.recentlyAddedBy` instead of `config.recentlyAddedByModTime`. If only
 | config.backup.schedule | string | `""` |  |
 | config.baseUrl | string | `""` |  |
 | config.cacheFolder | string | `""` |  |
+| config.clientIPHeader | string | `""` | Client IP header from a trusted proxy; empty uses Navidrome's header priority. |
 | config.coverArtPriority | string | `"cover.*, folder.*, front.*, embedded, external"` |  |
 | config.coverArtQuality | int | `75` |  |
 | config.dataFolder | string | `"/data"` |  |
@@ -49,6 +51,7 @@ Use `config.recentlyAddedBy` instead of `config.recentlyAddedByModTime`. If only
 | config.enableLogRedacting | bool | `true` |  |
 | config.enableM3UExternalAlbumArt | bool | `false` |  |
 | config.enableMediaFileCoverArt | bool | `true` |  |
+| config.enableReportRealPaths | bool | `true` | Allow the Subsonic API to report real paths to non-admin users. |
 | config.enableNaturalSorting | bool | `false` | Sort names and titles naturally (for example, Track 2 before Track 10). |
 | config.enableNowPlaying | bool | `true` |  |
 | config.enableReplayGain | bool | `true` |  |
@@ -64,6 +67,7 @@ Use `config.recentlyAddedBy` instead of `config.recentlyAddedByModTime`. If only
 | config.extAuth.logoutURL | string | `""` |  |
 | config.extAuth.trustedSources | string | `""` |  |
 | config.extAuth.userHeader | string | `"Remote-User"` |  |
+| config.hidePasswordLogin | bool | `false` | Hide the password form on the login page without disabling password authentication. |
 | config.ffmpegPath | string | `""` |  |
 | config.gaTrackingID | string | `""` |  |
 | config.httpHeaders.frameOptions | string | `"DENY"` |  |
@@ -139,7 +143,7 @@ Use `config.recentlyAddedBy` instead of `config.recentlyAddedByModTime`. If only
 | config.subsonic.defaultReportRealPath | bool | `false` |  |
 | config.subsonic.enableAverageRating | bool | `true` |  |
 | config.subsonic.legacyClients | string | `"DSub"` |  |
-| config.tags | object | `{}` |  |
+| config.tags | object | `{}` | Custom tags; optional `browsable` controls whether the experimental API v1 lists their values. |
 | config.tlsCert | string | `""` |  |
 | config.tlsKey | string | `""` |  |
 | config.transcoding.enableCancellation | bool | `false` |  |
