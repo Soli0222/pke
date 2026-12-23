@@ -183,8 +183,12 @@ config:
   albumPlayCountMode: "absolute"
   authRequestLimit: 5
   authWindowLength: "20s"
+  # -- Allow plugin logins and ExtAuth to create users.
+  autoCreateUsers: true
   autoImportPlaylists: true
   autoTranscodeDownload: false
+  # -- Client IP header from a trusted proxy; empty uses Navidrome's header priority.
+  clientIPHeader: ""
   defaultPlaylistPublicVisibility: false
   artistArtPriority: "artist.*, album/artist.*, external"
   artistImageFolder: ""  # empty means use default
@@ -208,6 +212,10 @@ config:
   enableLogRedacting: true
   enableM3UExternalAlbumArt: false
   enableMediaFileCoverArt: true
+  # -- Allow the Subsonic API to report real paths to non-admin users.
+  enableReportRealPaths: true
+  # -- Hide the password form on the login page without disabling password authentication.
+  hidePasswordLogin: false
   # -- Sort names and titles naturally (for example, Track 2 before Track 10).
   enableNaturalSorting: false
   enableNowPlaying: true
@@ -389,6 +397,8 @@ config:
   #     aliases:
   #       - "TCON"
   #     split: ";/"
+  #     browsable: true
+  # -- Custom tags; optional \`browsable\` controls whether the experimental API v1 lists their values.
   tags: {}
 
 # Additional environment variables (not from secrets)
