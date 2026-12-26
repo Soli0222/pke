@@ -1,0 +1,73 @@
+# Default values for crawl4ai.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: docker.io/unclecode/crawl4ai
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+replicaCount: 1
+
+# Chromium 常駐コンテナのため更新時のメモリ二重消費を防ぐ。
+strategy:
+  type: Recreate
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+automountServiceAccountToken: false
+terminationGracePeriodSeconds: 30
+
+service:
+  type: ClusterIP
+  annotations: {}
+  port: 11235
+
+dshm:
+  enabled: true
+  sizeLimit: 1Gi
+
+env: []
+envFrom: []
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 3Gi
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 24
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 20
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []

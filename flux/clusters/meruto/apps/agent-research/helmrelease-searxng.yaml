@@ -1,0 +1,67 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: searxng
+  namespace: agent-research
+spec:
+  interval: 10m
+  releaseName: searxng
+  targetNamespace: agent-research
+  install:
+    createNamespace: false
+  chart:
+    spec:
+      chart: ./charts/searxng
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+      interval: 1h
+  values:
+    env:
+      - name: SEARXNG_BASE_URL
+        value: "http://searxng.agent-research.svc.cluster.local:8080/"
+      - name: SEARXNG_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: agent-research
+            key: searxng-secret
+
+    searxng:
+      settings: |
+        use_default_settings: true
+
+        general:
+          instance_name: "PKE Agent Research SearXNG"
+
+        server:
+          bind_address: "0.0.0.0"
+          port: {{ .Values.service.port }}
+          # クラスタ内単一ユーザー・1 replica 利用のため Valkey/Limiter は無効化する。
+          limiter: false
+          image_proxy: false
+
+        search:
+          safe_search: 0
+          autocomplete: ""
+          formats:
+            - html
+            - json
+
+        engines:
+          - name: google
+            disabled: false
+          - name: duckduckgo
+            disabled: false
+          - name: brave
+            disabled: false
+          - name: startpage
+            disabled: false
+          - name: wikipedia
+            disabled: false
+          - name: github
+            disabled: false
+          - name: arxiv
+            disabled: false
+          - name: stackoverflow
+            disabled: false

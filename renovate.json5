@@ -153,6 +153,15 @@
       ],
     },
     {
+      matchFileNames: [
+        'charts/searxng/Chart.yaml',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      versioning: 'regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>[0-9a-f]+)$',
+    },
+    {
       matchManagers: [
         'kubernetes',
       ],
