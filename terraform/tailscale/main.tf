@@ -34,8 +34,6 @@ resource "tailscale_acl" "main" {
       "tag:operation"    = ["group:operation"],
       "tag:k8s-operator" = [],
       "tag:k8s"          = ["tag:k8s-operator"],
-      "tag:muse-client"  = ["group:operation"],
-      "tag:muse-server"  = ["group:operation"],
       "tag:agent-vm"     = ["group:operation"],
     }
 
@@ -46,16 +44,6 @@ resource "tailscale_acl" "main" {
 
     "grants" = [
       {
-        "src" = ["tag:muse-client"],
-        "dst" = ["tag:muse-server"],
-        "ip"  = ["*"],
-      },
-      {
-        "src" = ["tag:muse-server"],
-        "dst" = ["tag:service"],
-        "ip"  = ["tcp:6443"],
-      },
-      {
         "src" = ["tag:agent-vm"],
         "dst" = ["tag:service"],
         "ip"  = ["tcp:6443"],
@@ -63,17 +51,6 @@ resource "tailscale_acl" "main" {
     ]
 
     "tests" = [
-      {
-        "src"    = "tag:muse-server",
-        "proto"  = "tcp",
-        "accept" = ["tag:service:6443"],
-        "deny"   = ["tag:service:22", "tag:service:2379", "tag:service:2380", "tag:service:10250"],
-      },
-      {
-        "src"   = "tag:muse-server",
-        "proto" = "udp",
-        "deny"  = ["tag:service:6443"],
-      },
       {
         "src"    = "tag:agent-vm",
         "proto"  = "tcp",
@@ -102,12 +79,6 @@ resource "tailscale_acl" "main" {
         "dst"    = ["tag:service"],
         "users"  = ["soli"],
         "action" = "accept",
-      },
-      {
-        "action" : "accept",
-        "src" : ["tag:muse-client"],
-        "dst" : ["tag:muse-server"],
-        "users" : ["muse"]
       },
     ]
   })
