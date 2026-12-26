@@ -1,0 +1,5 @@
+pre-commit:
+  commands:
+    actionlint:
+      glob: ".github/workflows/*.{yaml,yml}"
+      run: actionlint

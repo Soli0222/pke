@@ -91,6 +91,7 @@ Alloy の共通 relabel 経路と、ルールの入力 matcher・出力 label・
 
 | 変更 | 確認 |
 |---|---|
+| GitHub Actions | `actionlint`（リポジトリのルートで実行。ShellCheck があればシェルも検証） |
 | Ansible | 対象 playbook の `--syntax-check`、対象ホストを限定した `--check --diff` |
 | Helmfile | environment ごとの template / diff。1Password を使うため認証情報を出力しない |
 | Flux / chart | 対象クラスタの Kustomize build、chart の lint / render、CI の `flux-diff` と `chart-version-guard` |
@@ -98,6 +99,8 @@ Alloy の共通 relabel 経路と、ルールの入力 matcher・出力 label・
 | Alloy のラベル・ホスト収集 | `scripts/validate-cluster-labels.py` |
 | Terraform | 対象ディレクトリで fmt / validate / plan |
 | 文書 | 設定との整合、リンクとコマンドの確認、`git diff --check` |
+
+`actionlint` はクラスタ接続や認証情報なしで実行でき、問題がなければ出力なしで終了する。Lefthook を使う場合は `lefthook install` で任意で有効化できる。
 
 適用先は `soli.natsume` / `soli.meruto` を明示する。
 Flux の反映は Ready に加えて適用 revision と対象リソースの generation を確認し、実際の収集・評価・アプリ状態まで照合する。
