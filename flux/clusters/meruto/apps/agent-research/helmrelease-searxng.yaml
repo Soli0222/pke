@@ -33,6 +33,7 @@ spec:
 
         general:
           instance_name: "PKE Agent Research SearXNG"
+          contact_url: "https://github.com/Soli0222/pke"
 
         server:
           bind_address: "0.0.0.0"

@@ -2,7 +2,7 @@ apiVersion: v2
 name: crawl4ai
 description: A Helm chart for Crawl4AI self-hosted web content extractor
 type: application
-version: 0.1.0
+version: 0.1.1
 
 # renovate: image=docker.io/unclecode/crawl4ai
 appVersion: "0.9.7"
