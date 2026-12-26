@@ -57,7 +57,7 @@ spec:
           - name: brave
             disabled: false
           - name: startpage
-            disabled: false
+            disabled: true
           - name: wikipedia
             disabled: false
           - name: github
