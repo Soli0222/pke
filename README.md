@@ -37,7 +37,7 @@ K3s クラスタ名は host_vars の `cluster`、Helmfile environment、Flux の
 | [flux/clusters/meruto/](flux/clusters/meruto/) | meruto の監視基盤、ntfy、外形監視、アプリ |
 | [charts/](charts/) | PKE 内で管理する Helm chart |
 | [terraform/tailscale/](terraform/tailscale/) | Tailscale ACL |
-| [terraform/github/](terraform/github/README.md) | GitHub リポジトリ設定と Actions secrets |
+| [terraform/github/](terraform/github/README.md) | GitHub リポジトリ管理の廃止手続き（適用後に削除） |
 | [.github/workflows/](.github/workflows/) | CI と Renovate |
 
 バージョンと導入アプリの一覧は設定ファイルを正とします。

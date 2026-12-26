@@ -25,7 +25,7 @@ terraform {
 }
 
 provider "github" {
-  owner         = local.github_owner
+  owner         = "Soli0222"
   legacy_client = false
   cache_path    = "${path.module}/.terraform/github-cache"
 }
