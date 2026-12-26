@@ -1,0 +1,36 @@
+use_default_settings: true
+
+general:
+  instance_name: "PKE Agent Research SearXNG"
+
+server:
+  bind_address: "0.0.0.0"
+  port: 8080
+  # クラスタ内単一ユーザー・1 replica 利用のため Valkey/Limiter は無効化する。
+  limiter: false
+  image_proxy: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  formats:
+    - html
+    - json
+
+engines:
+  - name: google
+    disabled: false
+  - name: duckduckgo
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: startpage
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  - name: github
+    disabled: false
+  - name: arxiv
+    disabled: false
+  - name: stackoverflow
+    disabled: false

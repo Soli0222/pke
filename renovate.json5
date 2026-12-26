@@ -37,6 +37,7 @@
   kubernetes: {
     managerFilePatterns: [
       '/(^|/)flux/.+/cronjob-.+\\.ya?ml$/',
+      '/(^|/)flux/clusters/meruto/apps/agent-research/deployment-.+\\.ya?ml$/',
       '/(^|/)charts/.+/values\\.yaml$/',
     ],
   },
@@ -151,6 +152,19 @@
       addLabels: [
         'manager:ansible',
       ],
+    },
+    {
+      matchManagers: [
+        'kubernetes',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'docker.io/searxng/searxng',
+        'searxng/searxng',
+      ],
+      versioning: 'regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>[0-9a-f]+)$',
     },
     {
       matchManagers: [

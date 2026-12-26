@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- namespace.yaml
+- onepassworditem.yaml
+- deployment-searxng.yaml
+- service-searxng.yaml
+- deployment-crawl4ai.yaml
+- service-crawl4ai.yaml
+- ciliumnetworkpolicy.yaml
+
+configMapGenerator:
+- name: searxng-config
+  namespace: agent-research
+  files:
+  - settings.yml=searxng-settings.yaml
