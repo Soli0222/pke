@@ -2,7 +2,7 @@ apiVersion: v2
 name: searxng
 description: A Helm chart for SearXNG metasearch engine
 type: application
-version: 0.1.0
+version: 0.1.1
 
 # renovate: image=docker.io/searxng/searxng
 appVersion: "2026.12.26-34c191342"

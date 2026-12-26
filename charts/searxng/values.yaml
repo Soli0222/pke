@@ -20,6 +20,7 @@ podLabels: {}
 podSecurityContext: {}
 securityContext: {}
 automountServiceAccountToken: false
+enableServiceLinks: false
 terminationGracePeriodSeconds: 30
 
 service:
