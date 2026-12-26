@@ -1,0 +1,29 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: crawl4ai
+  namespace: agent-research
+spec:
+  interval: 10m
+  releaseName: crawl4ai
+  targetNamespace: agent-research
+  install:
+    createNamespace: false
+  chart:
+    spec:
+      chart: ./charts/crawl4ai
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+        namespace: flux-system
+      interval: 1h
+  values:
+    env:
+      # v0.9.0+ は CRAWL4AI_API_TOKEN 未設定時に 127.0.0.1 のみへ bind するため必須。
+      - name: CRAWL4AI_API_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: agent-research
+            key: crawl4ai-api-token
+      - name: MAX_CONCURRENT_TASKS
+        value: "2"

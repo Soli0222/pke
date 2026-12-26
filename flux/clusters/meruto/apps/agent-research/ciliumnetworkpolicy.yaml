@@ -7,6 +7,7 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: searxng
+      app.kubernetes.io/instance: searxng
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -58,6 +59,7 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: crawl4ai
+      app.kubernetes.io/instance: crawl4ai
   ingress:
     - fromEndpoints:
         - matchLabels:

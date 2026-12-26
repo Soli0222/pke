@@ -1,0 +1,87 @@
+# Default values for searxng.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: docker.io/searxng/searxng
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+replicaCount: 1
+
+strategy:
+  type: RollingUpdate
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+automountServiceAccountToken: false
+terminationGracePeriodSeconds: 30
+
+service:
+  type: ClusterIP
+  annotations: {}
+  port: 8080
+
+env: []
+envFrom: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+startupProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 12
+
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  periodSeconds: 20
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+# This string is rendered with tpl, so service ports and release values can be
+# referenced from the configuration.
+searxng:
+  settings: |
+    use_default_settings: true
+
+    server:
+      bind_address: "0.0.0.0"
+      port: {{ .Values.service.port }}
+      limiter: false
+      image_proxy: false
+
+    search:
+      safe_search: 0
+      autocomplete: ""
+      formats:
+        - html
+        - json
