@@ -34,6 +34,9 @@ spec:
         target: all,alertmanager,ruler
         multitenancy_enabled: false
 
+        activity_tracker:
+          filepath: /data/metrics-activity.log
+
         common:
           storage:
             backend: s3
@@ -51,6 +54,7 @@ spec:
           # store-gateway に問い合わせないため、その間のデータが見えなくなる。
           bucket_store:
             ignore_blocks_within: 0s
+            sync_dir: /data/tsdb-sync
           tsdb:
             dir: /data/tsdb
             head_compaction_interval: 15m
@@ -67,6 +71,9 @@ spec:
         alertmanager_storage:
           s3:
             bucket_name: mimir-alertmanager
+
+        ruler:
+          rule_path: /data/data-ruler
 
         ruler_storage:
           s3:
