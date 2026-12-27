@@ -1,6 +1,6 @@
 # misskey
 
-![Version: 0.4.11](https://img.shields.io/badge/Version-0.4.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.12.0-psr.9.11](https://img.shields.io/badge/AppVersion-2026.12.0--psr.9.11-informational?style=flat-square)
+![Version: 0.4.12](https://img.shields.io/badge/Version-0.4.12-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.12.0-psr.9.11](https://img.shields.io/badge/AppVersion-2026.12.0--psr.9.11-informational?style=flat-square)
 
 A Helm chart for Misskey - A decentralized social networking platform
 
@@ -19,7 +19,7 @@ A Helm chart for Misskey - A decentralized social networking platform
 | externalPostgresql.ssl | bool | `false` | Enable SSL |
 | externalPostgresql.username | string | `"misskey"` | External PostgreSQL username |
 | externalRedis.db | int | `0` | Redis database number |
-| externalRedis.existingSecret | string | `""` | Use existing secret for password |
+| externalRedis.existingSecret | string | `""` | Secret containing the external Redis password, injected into default.yml at pod startup |
 | externalRedis.existingSecretKey | string | `"password"` | Key in existing secret containing the password |
 | externalRedis.family | int | `0` | IP family (0=Both, 4=IPv4, 6=IPv6) |
 | externalRedis.host | string | `""` | External Redis host |

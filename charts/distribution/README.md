@@ -1,6 +1,6 @@
 # distribution
 
-![Version: 0.1.8](https://img.shields.io/badge/Version-0.1.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.1.5](https://img.shields.io/badge/AppVersion-3.1.5-informational?style=flat-square)
+![Version: 0.1.9](https://img.shields.io/badge/Version-0.1.9-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.1.5](https://img.shields.io/badge/AppVersion-3.1.5-informational?style=flat-square)
 
 A Helm chart for Distribution Registry - A stateless, highly scalable container image registry
 
@@ -91,7 +91,7 @@ A Helm chart for Distribution Registry - A stateless, highly scalable container 
 | readinessProbe | object | `{"failureThreshold":3,"httpGet":{"path":"/","port":"http"},"initialDelaySeconds":5,"periodSeconds":10,"timeoutSeconds":5}` | Readiness probe configuration |
 | replicaCount | int | `1` | Number of replicas |
 | resources | object | `{}` | Resource limits and requests |
-| secrets | object | `{"azure":{"accountKey":""},"existingSecret":"","gcs":{"keyfile":""},"proxy":{"password":"","username":""},"redis":{"password":""},"s3":{"accessKey":"","secretKey":""}}` | Secrets configuration for storage backends and other services. Values are stored in a Kubernetes Secret and injected as environment variables |
+| secrets | object | `{"azure":{"accountKey":""},"existingSecret":"","gcs":{"keyfile":""},"proxy":{"password":"","username":""},"redis":{"password":"","requirePassword":false},"s3":{"accessKey":"","secretKey":""}}` | Secrets configuration for storage backends and other services. Values are stored in a Kubernetes Secret and injected as environment variables |
 | secrets.azure | object | `{"accountKey":""}` | Azure storage credentials |
 | secrets.azure.accountKey | string | `""` | Azure storage account key (injected as REGISTRY_STORAGE_AZURE_ACCOUNTKEY) |
 | secrets.existingSecret | string | `""` | Use existing secret for credentials. If set, other secret values are ignored. The existing secret should contain the following keys: s3-access-key, s3-secret-key, azure-account-key, gcs-keyfile, redis-password, proxy-username, proxy-password |
@@ -100,8 +100,9 @@ A Helm chart for Distribution Registry - A stateless, highly scalable container 
 | secrets.proxy | object | `{"password":"","username":""}` | Proxy credentials for pull-through cache with private upstream |
 | secrets.proxy.password | string | `""` | Proxy upstream password (injected as REGISTRY_PROXY_PASSWORD) |
 | secrets.proxy.username | string | `""` | Proxy upstream username (injected as REGISTRY_PROXY_USERNAME) |
-| secrets.redis | object | `{"password":""}` | Redis credentials |
+| secrets.redis | object | `{"password":"","requirePassword":false}` | Redis credentials |
 | secrets.redis.password | string | `""` | Redis password (injected as REGISTRY_REDIS_PASSWORD) |
+| secrets.redis.requirePassword | bool | `false` | Require the Redis password Secret key and pass its single-line value as a YAML string |
 | secrets.s3 | object | `{"accessKey":"","secretKey":""}` | S3 storage credentials |
 | secrets.s3.accessKey | string | `""` | S3 access key (injected as REGISTRY_STORAGE_S3_ACCESSKEY) |
 | secrets.s3.secretKey | string | `""` | S3 secret key (injected as REGISTRY_STORAGE_S3_SECRETKEY) |

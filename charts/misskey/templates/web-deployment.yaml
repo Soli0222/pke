@@ -1,3 +1,4 @@
+{{- $externalRedisSecret := and (not .Values.redis.enabled) .Values.externalRedis.existingSecret -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -64,19 +65,26 @@ spec:
             - /bin/sh
             - -c
             - |
-              until redis-cli -h {{ include "misskey.redis.host" . }} -p {{ include "misskey.redis.port" . }} {{ if .Values.redis.password }}-a "$REDIS_PASSWORD"{{ end }} ping; do
+              until [ "$(redis-cli --raw -h {{ include "misskey.redis.host" . | squote }} -p {{ include "misskey.redis.port" . }}{{ if and $externalRedisSecret .Values.externalRedis.username }} --user "$REDIS_USERNAME"{{ end }} ping 2>&1)" = PONG ]; do
                 echo "Waiting for Redis..."
                 sleep 2
               done
               echo "Redis is ready!"
-          {{- if .Values.redis.password }}
+          {{- if or $externalRedisSecret .Values.redis.password }}
           env:
-            - name: REDIS_PASSWORD
+            - name: REDISCLI_AUTH
               valueFrom:
                 secretKeyRef:
                   name: {{ include "misskey.redis.secretName" . }}
                   key: {{ include "misskey.redis.secretKey" . }}
+            {{- if and $externalRedisSecret .Values.externalRedis.username }}
+            - name: REDIS_USERNAME
+              value: {{ .Values.externalRedis.username | quote }}
+            {{- end }}
           {{- end }}
+        {{- if $externalRedisSecret }}
+        {{- include "misskey.redis.configInit" . | nindent 8 }}
+        {{- end }}
       containers:
         - name: misskey
           securityContext:
@@ -105,6 +113,9 @@ spec:
             - name: NODE_OPTIONS
               value: {{ include "misskey.nodeDiagnosticReportOptions" . | quote }}
           {{- end }}
+          {{- if $externalRedisSecret }}
+            {{- include "misskey.redis.runtimeConfigEnv" . | nindent 12 }}
+          {{- end }}
           {{- with .Values.web.extraEnv }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -116,6 +127,9 @@ spec:
             - name: config
               mountPath: /misskey/.config
               readOnly: true
+            {{- if $externalRedisSecret }}
+            {{- include "misskey.redis.runtimeConfigMount" . | nindent 12 }}
+            {{- end }}
             {{- if .Values.web.persistence.enabled }}
             - name: files
               mountPath: /misskey/files
@@ -141,6 +155,9 @@ spec:
         - name: config
           secret:
             secretName: {{ .Values.misskey.existingConfigSecret | default (printf "%s-config" (include "misskey.fullname" .)) }}
+        {{- if $externalRedisSecret }}
+        {{- include "misskey.redis.runtimeConfigVolume" . | nindent 8 }}
+        {{- end }}
         {{- if .Values.web.persistence.enabled }}
         - name: files
           persistentVolumeClaim:

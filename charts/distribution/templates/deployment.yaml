@@ -1,3 +1,6 @@
+{{- if and .Values.secrets.redis.requirePassword (not (or .Values.secrets.redis.password .Values.secrets.existingSecret)) -}}
+{{- fail "secrets.redis.requirePassword requires secrets.existingSecret or secrets.redis.password" -}}
+{{- end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -40,6 +43,21 @@ spec:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if .Values.secrets.redis.requirePassword }}
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              if [ -z "$REGISTRY_REDIS_PASSWORD" ] || [ "$REGISTRY_REDIS_PASSWORD" != "$(printf '%s' "$REGISTRY_REDIS_PASSWORD" | tr -d '\r\n')" ]; then
+                echo "Redis password must be non-empty and single-line." >&2
+                exit 1
+              fi
+              # Distribution parses environment overrides as YAML, including passwords.
+              escaped=$(printf '%s' "$REGISTRY_REDIS_PASSWORD" | sed "s/'/''/g")
+              export REGISTRY_REDIS_PASSWORD="'$escaped'"
+              exec /entrypoint.sh /etc/distribution/config.yml
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.containerPort }}
@@ -93,7 +111,7 @@ spec:
                 secretKeyRef:
                   name: {{ include "distribution.credentialsSecretName" . }}
                   key: redis-password
-                  optional: true
+                  optional: {{ not .Values.secrets.redis.requirePassword }}
             {{- end }}
             {{- if or .Values.secrets.proxy.username .Values.secrets.existingSecret }}
             - name: REGISTRY_PROXY_USERNAME

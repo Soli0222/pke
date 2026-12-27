@@ -330,6 +330,8 @@ secrets:
   redis:
     # -- Redis password (injected as REGISTRY_REDIS_PASSWORD)
     password: ""
+    # -- Require the Redis password Secret key and pass its single-line value as a YAML string
+    requirePassword: false
   
   # -- Proxy credentials for pull-through cache with private upstream
   proxy:
