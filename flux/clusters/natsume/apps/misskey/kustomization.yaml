@@ -5,6 +5,7 @@ resources:
 - namespace.yaml
 - helmrepository-valkey-repo.yaml
 - pvc-misskey-valkey.yaml
+- onepassworditem-valkey.yaml
 - helmrelease-misskey-valkey.yaml
 - cluster.yaml
 - objectstore.yaml

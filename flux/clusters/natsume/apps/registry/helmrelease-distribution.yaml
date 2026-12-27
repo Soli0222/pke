@@ -7,6 +7,8 @@ spec:
   interval: 10m
   releaseName: distribution
   targetNamespace: registry
+  dependsOn:
+  - name: registry-valkey
   install:
     createNamespace: false
     crds: Create
@@ -77,5 +79,7 @@ spec:
         - registry-valkey:6379
     secrets:
       existingSecret: registry-s3-credentials
+      redis:
+        requirePassword: true
     serviceMonitor:
       enabled: true

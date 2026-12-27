@@ -631,7 +631,7 @@ externalRedis:
   username: ""
   # -- External Redis password
   password: ""
-  # -- Use existing secret for password
+  # -- Secret containing the external Redis password, injected into default.yml at pod startup
   existingSecret: ""
   # -- Key in existing secret containing the password
   existingSecretKey: "password"

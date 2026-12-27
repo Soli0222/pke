@@ -1,4 +1,5 @@
 {{- if .Values.migration.enabled }}
+{{- $externalRedisSecret := and (not .Values.redis.enabled) .Values.externalRedis.existingSecret }}
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -48,6 +49,9 @@ spec:
                 secretKeyRef:
                   name: {{ include "misskey.postgresql.secretName" . }}
                   key: {{ include "misskey.postgresql.secretKey" . }}
+        {{- if $externalRedisSecret }}
+        {{- include "misskey.redis.configInit" . | nindent 8 }}
+        {{- end }}
       containers:
         - name: migrate
           securityContext:
@@ -66,6 +70,9 @@ spec:
                   key: {{ include "misskey.postgresql.secretKey" . }}
             - name: DATABASE_URL
               value: "postgres://{{ include "misskey.postgresql.username" . }}:$(DATABASE_PASSWORD)@{{ include "misskey.postgresql.host" . }}:{{ include "misskey.postgresql.port" . }}/{{ include "misskey.postgresql.database" . }}"
+          {{- if $externalRedisSecret }}
+            {{- include "misskey.redis.runtimeConfigEnv" . | nindent 12 }}
+          {{- end }}
           {{- with .Values.web.extraEnv }}
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -77,12 +84,18 @@ spec:
             - name: config
               mountPath: /misskey/.config
               readOnly: true
+            {{- if $externalRedisSecret }}
+            {{- include "misskey.redis.runtimeConfigMount" . | nindent 12 }}
+            {{- end }}
           resources:
             {{- toYaml .Values.migration.resources | nindent 12 }}
       volumes:
         - name: config
           secret:
             secretName: {{ .Values.misskey.existingConfigSecret | default (printf "%s-config" (include "misskey.fullname" .)) }}
+        {{- if $externalRedisSecret }}
+        {{- include "misskey.redis.runtimeConfigVolume" . | nindent 8 }}
+        {{- end }}
       {{- with .Values.web.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

@@ -90,6 +90,8 @@ spec:
     externalRedis:
       host: "misskey-valkey"
       port: 6379
+      existingSecret: misskey-valkey-secret
+      existingSecretKey: password
 
     ingress:
       enabled: true
