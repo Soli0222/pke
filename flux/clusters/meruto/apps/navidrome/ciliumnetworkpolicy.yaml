@@ -27,6 +27,15 @@ spec:
     - ports:
       - port: "4533"
         protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: navidrome
+        app.kubernetes.io/name: navidrome-curator
+        app.kubernetes.io/instance: navidrome-curator
+    toPorts:
+    - ports:
+      - port: "4533"
+        protocol: TCP
   egress:
   - toEndpoints:
     - matchLabels:

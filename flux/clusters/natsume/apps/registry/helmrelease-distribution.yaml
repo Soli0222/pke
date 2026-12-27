@@ -30,6 +30,13 @@ spec:
         memory: 128Mi
     persistence:
       enabled: false
+    # この release は S3 に保存するためルート FS や registry の PVC に書き込まない。
+    podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      runAsNonRoot: true
+    securityContext:
+      readOnlyRootFilesystem: true
     ingress:
       enabled: true
       className: traefik

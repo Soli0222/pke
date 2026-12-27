@@ -1,0 +1,35 @@
+---
+- name: Stage and run the verified k3s installer
+  when: not ansible_check_mode
+  block:
+    - name: Create private k3s installer directory
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: pke-k3s-install-
+      register: k3s_installer_dir
+      changed_when: false
+
+    - name: Download and verify k3s install script
+      ansible.builtin.get_url:
+        url: "{{ k3s_installer_url }}"
+        checksum: "sha256:{{ k3s_installer_sha256 }}"
+        dest: "{{ k3s_installer_dir.path }}/install.sh"
+        mode: "0700"
+      changed_when: false
+
+    - name: Run verified installer for target k3s version
+      ansible.builtin.command: "{{ k3s_installer_dir.path }}/install.sh"
+      environment:
+        INSTALL_K3S_VERSION: "{{ k3s_version }}"
+        INSTALL_K3S_EXEC: "{{ k3s_node_role }}"
+        INSTALL_K3S_SKIP_DOWNLOAD: "false"
+        INSTALL_K3S_SKIP_START: "true"
+      changed_when: true
+
+  always:
+    - name: Remove private k3s installer directory
+      ansible.builtin.file:
+        path: "{{ k3s_installer_dir.path }}"
+        state: absent
+      when: k3s_installer_dir.path is defined
+      changed_when: false

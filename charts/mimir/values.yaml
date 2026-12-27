@@ -32,9 +32,17 @@ podAnnotations: {}
 podLabels: {}
 
 # -- Pod security context
-podSecurityContext: {}
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
 # -- Container security context
-securityContext: {}
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+# -- Automatically mount a Kubernetes API token in workload pods.
+automountServiceAccountToken: false
 
 # -- Number of Mimir replicas. When using classic monolithic mode, align ring replication factors with this value.
 replicaCount: 1

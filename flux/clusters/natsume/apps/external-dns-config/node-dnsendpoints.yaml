@@ -69,14 +69,6 @@ spec:
     recordType: AAAA
     targets:
     - fd00:192:168:9::7
-  - dnsName: natsume-07.pstr.space
-    recordType: A
-    targets:
-    - 133.18.124.51
-  - dnsName: natsume-07.pstr.space
-    recordType: AAAA
-    targets:
-    - 2406:8c00:0:3459:133:18:124:51
   - dnsName: natsume-07.tailscale.str08.net
     recordType: A
     targets:

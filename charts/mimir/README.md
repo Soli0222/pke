@@ -1,6 +1,6 @@
 # mimir
 
-![Version: 0.1.8](https://img.shields.io/badge/Version-0.1.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.2.1](https://img.shields.io/badge/AppVersion-3.2.1-informational?style=flat-square)
+![Version: 0.1.15](https://img.shields.io/badge/Version-0.1.15-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.2.7](https://img.shields.io/badge/AppVersion-3.2.7-informational?style=flat-square)
 
 A Helm chart for Grafana Mimir running in monolithic mode
 
@@ -9,6 +9,7 @@ A Helm chart for Grafana Mimir running in monolithic mode
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{}` | Affinity |
+| automountServiceAccountToken | bool | `false` | Automatically mount a Kubernetes API token in workload pods. |
 | env | list | `[]` | Environment variables added to the Mimir container |
 | envFrom | list | `[]` | envFrom entries added to the Mimir container. Use this to expose object storage credentials such as AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY from an existing Secret. |
 | extraArgs | object | `{}` | Extra command-line arguments appended as `-key=value` |
@@ -40,11 +41,11 @@ A Helm chart for Grafana Mimir running in monolithic mode
 | podAnnotations | object | `{}` | Pod annotations |
 | podLabels | object | `{}` | Pod labels |
 | podManagementPolicy | string | `"OrderedReady"` | Pod management policy for the StatefulSet |
-| podSecurityContext | object | `{}` | Pod security context |
+| podSecurityContext | object | `{"seccompProfile":{"type":"RuntimeDefault"}}` | Pod security context |
 | readinessProbe | object | `{"failureThreshold":6,"httpGet":{"path":"/ready","port":"http"},"initialDelaySeconds":15,"periodSeconds":10,"timeoutSeconds":5}` | Readiness probe configuration |
 | replicaCount | int | `1` | Number of Mimir replicas. When using classic monolithic mode, align ring replication factors with this value. |
 | resources | object | `{"limits":{"memory":"2Gi"},"requests":{"cpu":"200m","memory":"512Mi"}}` | Resource requests and limits |
-| securityContext | object | `{}` | Container security context |
+| securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}` | Container security context |
 | service | object | `{"annotations":{},"grpcPort":9095,"httpPort":8080,"type":"ClusterIP"}` | Service configuration |
 | service.annotations | object | `{}` | Service annotations |
 | service.grpcPort | int | `9095` | gRPC port exposed by the main Service and container |

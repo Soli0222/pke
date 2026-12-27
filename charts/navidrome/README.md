@@ -1,6 +1,6 @@
 # navidrome
 
-![Version: 2.8.3](https://img.shields.io/badge/Version-2.8.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.66.0](https://img.shields.io/badge/AppVersion-0.66.0-informational?style=flat-square)
+![Version: 2.8.4](https://img.shields.io/badge/Version-2.8.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.66.0](https://img.shields.io/badge/AppVersion-0.66.0-informational?style=flat-square)
 
 A Helm chart for Navidrome - A modern Music Server and Streamer
 
@@ -11,6 +11,7 @@ Use `config.recentlyAddedBy` instead of `config.recentlyAddedByModTime`. If only
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{}` |  |
+| automountServiceAccountToken | bool | `false` | Automatically mount a Kubernetes API token in workload pods. |
 | config.address | string | `""` |  |
 | config.agents | string | `"deezer,listenbrainz"` | Metadata agents; Last.fm scrobbling is configured separately. |
 | config.albumPlayCountMode | string | `"absolute"` |  |
@@ -192,11 +193,12 @@ Use `config.recentlyAddedBy` instead of `config.recentlyAddedByModTime`. If only
 | persistence.music.storageClass | string | `""` |  |
 | podAnnotations | object | `{}` |  |
 | podLabels | object | `{}` |  |
-| podSecurityContext | object | `{}` |  |
+| podSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
 | readinessProbe | object | `{}` |  |
 | replicaCount | int | `1` |  |
 | resources | object | `{}` |  |
-| securityContext | object | `{}` |  |
+| securityContext.allowPrivilegeEscalation | bool | `false` |  |
+| securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | service.port | int | `4533` |  |
 | service.targetPort | int | `4533` |  |
 | service.type | string | `"ClusterIP"` |  |

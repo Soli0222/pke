@@ -41,6 +41,14 @@ spec:
         ipFamilies:
         - IPv4
         - IPv6
+    ports:
+      web:
+        http:
+          redirections:
+            entryPoint:
+              to: websecure
+              scheme: https
+              permanent: true
     ingressClass:
       enabled: true
       isDefaultClass: true

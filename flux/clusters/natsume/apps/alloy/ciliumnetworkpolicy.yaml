@@ -1,0 +1,33 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: alloy
+  namespace: alloy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: alloy
+      app.kubernetes.io/instance: alloy
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: alloy
+        app.kubernetes.io/name: alloy
+        app.kubernetes.io/instance: alloy
+    toPorts:
+    - ports:
+      - port: "12345"
+        protocol: TCP
+  - fromEndpoints:
+    - matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: In
+        values:
+        - hokan
+        - misskey
+        - spotify-reblend
+        - sui
+    toPorts:
+    - ports:
+      - port: "4318"
+        protocol: TCP
