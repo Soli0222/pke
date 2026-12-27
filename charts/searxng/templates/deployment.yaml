@@ -59,6 +59,10 @@ spec:
               readOnly: true
             - name: searxng-etc
               mountPath: /etc/searxng
+            - name: searxng-cache
+              mountPath: /var/cache/searxng
+            - name: tmp
+              mountPath: /tmp
           {{- with .Values.startupProbe }}
           startupProbe:
             {{- toYaml . | nindent 12 }}
@@ -94,4 +98,8 @@ spec:
           configMap:
             name: {{ include "searxng.fullname" . }}
         - name: searxng-etc
+          emptyDir: {}
+        - name: searxng-cache
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}

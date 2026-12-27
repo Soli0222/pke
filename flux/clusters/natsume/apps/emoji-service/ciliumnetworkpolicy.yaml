@@ -1,0 +1,80 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: emoji-bot-gateway-valkey
+  namespace: emoji-service
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: valkey
+      app.kubernetes.io/instance: emoji-bot-gateway-valkey
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: emoji-service
+        app.kubernetes.io/name: emoji-bot-gateway
+        app.kubernetes.io/instance: emoji-bot-gateway
+    toPorts:
+    - ports:
+      - port: "6379"
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: alloy
+        app.kubernetes.io/name: alloy
+        app.kubernetes.io/instance: alloy
+    toPorts:
+    - ports:
+      - port: "9121"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: emoji-bot-gateway
+  namespace: emoji-service
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: emoji-bot-gateway
+      app.kubernetes.io/instance: emoji-bot-gateway
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: alloy
+        app.kubernetes.io/name: alloy
+        app.kubernetes.io/instance: alloy
+    toPorts:
+    - ports:
+      - port: "3000"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: emoji-renderer
+  namespace: emoji-service
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: emoji-renderer
+      app.kubernetes.io/instance: emoji-renderer
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: emoji-service
+        app.kubernetes.io/name: emoji-bot-gateway
+        app.kubernetes.io/instance: emoji-bot-gateway
+    toPorts:
+    - ports:
+      - port: "8109"
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: alloy
+        app.kubernetes.io/name: alloy
+        app.kubernetes.io/instance: alloy
+    toPorts:
+    - ports:
+      - port: "9109"
+        protocol: TCP

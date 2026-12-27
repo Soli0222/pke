@@ -1,6 +1,6 @@
 # distribution
 
-![Version: 0.1.4](https://img.shields.io/badge/Version-0.1.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.1.2](https://img.shields.io/badge/AppVersion-3.1.2-informational?style=flat-square)
+![Version: 0.1.8](https://img.shields.io/badge/Version-0.1.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 3.1.5](https://img.shields.io/badge/AppVersion-3.1.5-informational?style=flat-square)
 
 A Helm chart for Distribution Registry - A stateless, highly scalable container image registry
 
@@ -9,6 +9,7 @@ A Helm chart for Distribution Registry - A stateless, highly scalable container 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{}` | Affinity |
+| automountServiceAccountToken | bool | `false` | Automatically mount a Kubernetes API token in workload pods. |
 | config | object | `{"auth":{},"enabled":true,"health":{"storagedriver":{"enabled":true,"interval":"10s","threshold":3}},"http":{"addr":":5000","debug":{"addr":":5001","prometheus":{"enabled":true,"path":"/metrics"}},"draintimeout":"60s","h2c":{"enabled":false},"headers":{"X-Content-Type-Options":["nosniff"]},"http2":{"disabled":false},"relativeurls":false,"secret":""},"log":{"accesslog":{"disabled":false},"formatter":"text","level":"info"},"notifications":{},"proxy":{},"redis":{},"storage":{"azure":{},"cache":{"blobdescriptor":"inmemory"},"delete":{"enabled":false},"filesystem":{"rootdirectory":"/var/lib/registry"},"gcs":{},"maintenance":{"uploadpurging":{"age":"168h","dryrun":false,"enabled":true,"interval":"24h"}},"redirect":{"disable":false},"s3":{}},"validation":{"disabled":false},"version":"0.1"}` | Registry configuration. See https://distribution.github.io/distribution/about/configuration/ |
 | config.auth | object | `{}` | Authentication configuration. Only one auth method can be configured at a time |
 | config.enabled | bool | `true` | Enable custom configuration (if false, uses default registry config) |
@@ -86,7 +87,7 @@ A Helm chart for Distribution Registry - A stateless, highly scalable container 
 | persistence.storageClass | string | `""` | Storage class for the PVC |
 | podAnnotations | object | `{}` | Pod annotations |
 | podLabels | object | `{}` | Pod labels |
-| podSecurityContext | object | `{}` | Pod security context |
+| podSecurityContext | object | `{"seccompProfile":{"type":"RuntimeDefault"}}` | Pod security context |
 | readinessProbe | object | `{"failureThreshold":3,"httpGet":{"path":"/","port":"http"},"initialDelaySeconds":5,"periodSeconds":10,"timeoutSeconds":5}` | Readiness probe configuration |
 | replicaCount | int | `1` | Number of replicas |
 | resources | object | `{}` | Resource limits and requests |
@@ -104,7 +105,7 @@ A Helm chart for Distribution Registry - A stateless, highly scalable container 
 | secrets.s3 | object | `{"accessKey":"","secretKey":""}` | S3 storage credentials |
 | secrets.s3.accessKey | string | `""` | S3 access key (injected as REGISTRY_STORAGE_S3_ACCESSKEY) |
 | secrets.s3.secretKey | string | `""` | S3 secret key (injected as REGISTRY_STORAGE_S3_SECRETKEY) |
-| securityContext | object | `{}` | Container security context |
+| securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}` | Container security context |
 | service | object | `{"port":5000,"targetPort":5000,"type":"ClusterIP"}` | Service configuration |
 | service.port | int | `5000` | Service port |
 | service.targetPort | int | `5000` | Target port |

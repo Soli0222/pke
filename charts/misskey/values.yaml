@@ -198,6 +198,9 @@ misskey:
   publishTarballInsteadOfProvideRepositoryUrl: false
 
 # Web/Backend deployment configuration
+# -- Automatically mount a Kubernetes API token in workload pods.
+automountServiceAccountToken: false
+
 web:
   # -- Number of replicas
   replicaCount: 1
@@ -264,12 +267,27 @@ web:
   # -- Security context for the pod
   podSecurityContext:
     fsGroup: 991
+    seccompProfile:
+      type: RuntimeDefault
 
   # -- Security context for the container
   securityContext:
     runAsUser: 991
     runAsGroup: 991
     runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
+
+  # -- Security context for the read-only database readiness clients.
+  initContainerSecurityContext:
+    runAsUser: 991
+    runAsGroup: 991
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
 
   # -- Pod annotations
   podAnnotations: {}

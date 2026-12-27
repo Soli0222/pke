@@ -9,20 +9,9 @@
   ansible.builtin.meta: end_host
   when: k3s_installed_version.rc == 0 and k3s_version in k3s_installed_version.stdout
 
-- name: Download k3s install script
-  ansible.builtin.get_url:
-    url: https://get.k3s.io
-    dest: /tmp/k3s-install.sh
-    mode: "0700"
-    force: true
-
-- name: Install target k3s version
-  ansible.builtin.command: /tmp/k3s-install.sh
-  environment:
-    INSTALL_K3S_VERSION: "{{ k3s_version }}"
-    INSTALL_K3S_EXEC: "{{ k3s_node_role }}"
-    INSTALL_K3S_SKIP_START: "true"
-  changed_when: true
+- name: Install verified k3s release
+  ansible.builtin.include_role:
+    name: install-k3s-artifacts
 
 - name: Restart k3s service
   ansible.builtin.systemd:

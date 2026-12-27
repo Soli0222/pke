@@ -51,6 +51,12 @@ spec:
     # NodePort は lune-02 の HAProxy の転送先（host_vars/lune-02.yaml）とそろえる。
     ports:
       web:
+        http:
+          redirections:
+            entryPoint:
+              to: websecure
+              scheme: https
+              permanent: true
         nodePort: 30080
         proxyProtocol:
           trustedIPs:

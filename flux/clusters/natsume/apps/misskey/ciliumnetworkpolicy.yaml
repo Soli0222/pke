@@ -1,0 +1,29 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: misskey-valkey
+  namespace: misskey
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: valkey
+      app.kubernetes.io/instance: misskey-valkey
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: misskey
+        app.kubernetes.io/name: misskey
+        app.kubernetes.io/instance: misskey
+    toPorts:
+    - ports:
+      - port: "6379"
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: alloy
+        app.kubernetes.io/name: alloy
+        app.kubernetes.io/instance: alloy
+    toPorts:
+    - ports:
+      - port: "9121"
+        protocol: TCP

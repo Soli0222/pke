@@ -30,11 +30,14 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      automountServiceAccountToken: {{ .Values.automountServiceAccountToken }}
       serviceAccountName: {{ include "misskey.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.web.podSecurityContext | nindent 8 }}
       initContainers:
         - name: wait-for-db
+          securityContext:
+            {{- toYaml .Values.web.initContainerSecurityContext | nindent 12 }}
           image: "{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
           imagePullPolicy: {{ .Values.postgresql.image.pullPolicy }}
           command:
@@ -53,6 +56,8 @@ spec:
                   name: {{ include "misskey.postgresql.secretName" . }}
                   key: {{ include "misskey.postgresql.secretKey" . }}
         - name: wait-for-redis
+          securityContext:
+            {{- toYaml .Values.web.initContainerSecurityContext | nindent 12 }}
           image: "{{ .Values.redis.image.repository }}:{{ .Values.redis.image.tag }}"
           imagePullPolicy: {{ .Values.redis.image.pullPolicy }}
           command:

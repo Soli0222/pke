@@ -1,6 +1,6 @@
 # misskey
 
-![Version: 0.4.6](https://img.shields.io/badge/Version-0.4.6-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.10.1-alpha.1-psr.9.11](https://img.shields.io/badge/AppVersion-2026.10.1--alpha.1--psr.9.11-informational?style=flat-square)
+![Version: 0.4.11](https://img.shields.io/badge/Version-0.4.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.12.0-psr.9.11](https://img.shields.io/badge/AppVersion-2026.12.0--psr.9.11-informational?style=flat-square)
 
 A Helm chart for Misskey - A decentralized social networking platform
 
@@ -8,6 +8,7 @@ A Helm chart for Misskey - A decentralized social networking platform
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| automountServiceAccountToken | bool | `false` | Automatically mount a Kubernetes API token in workload pods. |
 | externalPostgresql.database | string | `"misskey"` | External PostgreSQL database |
 | externalPostgresql.existingSecret | string | `""` | Use existing secret for password (if set, misskey.existingConfigSecret is also required) |
 | externalPostgresql.existingSecretKey | string | `"password"` | Key in existing secret containing the password |
@@ -114,7 +115,7 @@ A Helm chart for Misskey - A decentralized social networking platform
 | postgresql.extra | object | `{}` | Extra connection options |
 | postgresql.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | postgresql.image.repository | string | `"postgres"` | PostgreSQL image repository |
-| postgresql.image.tag | string | `"18-alpine"` | PostgreSQL image tag |
+| postgresql.image.tag | string | `"19-alpine"` | PostgreSQL image tag |
 | postgresql.password | string | `"you-should-change-this-password"` | PostgreSQL password (required if existingSecret is not set) |
 | postgresql.persistence.accessModes | list | `["ReadWriteOnce"]` | Access modes |
 | postgresql.persistence.enabled | bool | `true` | Enable persistence for PostgreSQL |
@@ -204,6 +205,7 @@ A Helm chart for Misskey - A decentralized social networking platform
 | web.image.repository | string | `"ghcr.io/soli0222/misskey"` | Image repository |
 | web.image.tag | string | `""` | Image tag (defaults to Chart.appVersion) |
 | web.imagePullSecrets | list | `[]` | Image pull secrets |
+| web.initContainerSecurityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsGroup":991,"runAsNonRoot":true,"runAsUser":991}` | Security context for the read-only database readiness clients. |
 | web.livenessProbe | object | `{"failureThreshold":4,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":30,"periodSeconds":30,"timeoutSeconds":15}` | Liveness probe configuration |
 | web.nodeSelector | object | `{}` | Node selector |
 | web.persistence.accessModes | list | `["ReadWriteOnce"]` | Access modes |
@@ -214,11 +216,11 @@ A Helm chart for Misskey - A decentralized social networking platform
 | web.persistence.storageClass | string | `""` | Storage class |
 | web.podAnnotations | object | `{}` | Pod annotations |
 | web.podLabels | object | `{}` | Pod labels |
-| web.podSecurityContext | object | `{"fsGroup":991}` | Security context for the pod |
+| web.podSecurityContext | object | `{"fsGroup":991,"seccompProfile":{"type":"RuntimeDefault"}}` | Security context for the pod |
 | web.readinessProbe | object | `{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":10,"timeoutSeconds":5}` | Readiness probe configuration |
 | web.replicaCount | int | `1` | Number of replicas |
 | web.resources | object | `{}` | Resource limits and requests |
-| web.securityContext | object | `{"runAsGroup":991,"runAsNonRoot":true,"runAsUser":991}` | Security context for the container |
+| web.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsGroup":991,"runAsNonRoot":true,"runAsUser":991}` | Security context for the container |
 | web.service.port | int | `3000` | Service port |
 | web.service.type | string | `"ClusterIP"` | Service type |
 | web.startupProbe | object | `{"failureThreshold":30,"httpGet":{"path":"/healthz","port":"http"},"initialDelaySeconds":15,"periodSeconds":10,"timeoutSeconds":5}` | Startup probe configuration |

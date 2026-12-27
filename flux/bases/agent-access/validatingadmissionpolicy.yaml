@@ -22,6 +22,10 @@ spec:
   - name: oldAnnotations
     expression: oldObject.spec.template.?metadata.?annotations.orValue({})
   validations:
+  - expression: object.metadata.?ownerReferences.orValue([]) == oldObject.metadata.?ownerReferences.orValue([])
+    message: agent-operator は ownerReferences を変更できません
+  - expression: object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([])
+    message: agent-operator は finalizers を変更できません
   - expression: object.spec.template.spec == oldObject.spec.template.spec
     message: agent-operator は Pod テンプレートの spec を変更できません
   - expression: >-
@@ -51,6 +55,10 @@ spec:
   - name: agent-operator
     expression: request.userInfo.username.startsWith('system:serviceaccount:agent-system:')
   validations:
+  - expression: object.metadata.?ownerReferences.orValue([]) == oldObject.metadata.?ownerReferences.orValue([])
+    message: agent-operator は ownerReferences を変更できません
+  - expression: object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([])
+    message: agent-operator は finalizers を変更できません
   - expression: >-
       has(object.spec.persistentVolumeClaimRetentionPolicy) == has(oldObject.spec.persistentVolumeClaimRetentionPolicy) &&
       (!has(object.spec.persistentVolumeClaimRetentionPolicy) ||
@@ -93,6 +101,10 @@ spec:
   - name: oldAnnotations
     expression: oldObject.metadata.?annotations.orValue({})
   validations:
+  - expression: object.metadata.?ownerReferences.orValue([]) == oldObject.metadata.?ownerReferences.orValue([])
+    message: agent-operator は ownerReferences を変更できません
+  - expression: object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([])
+    message: agent-operator は finalizers を変更できません
   - expression: object.spec == oldObject.spec
     message: agent-operator は Flux の spec を変更できません（suspend / resume を含む）
   - expression: object.metadata.?labels.orValue({}) == oldObject.metadata.?labels.orValue({})

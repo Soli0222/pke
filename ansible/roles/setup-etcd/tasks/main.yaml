@@ -74,6 +74,7 @@
 - name: Download etcd release archive
   ansible.builtin.get_url:
     url: "{{ etcd_download_url }}"
+    checksum: "sha256:{{ etcd_checksum_url }}"
     dest: "{{ etcd_download_dir }}/etcd-v{{ etcd_version }}-linux-amd64.tar.gz"
     mode: "0644"
 
@@ -82,7 +83,6 @@
     src: "{{ etcd_download_dir }}/etcd-v{{ etcd_version }}-linux-amd64.tar.gz"
     dest: "{{ etcd_download_dir }}"
     remote_src: true
-    creates: "{{ etcd_download_dir }}/etcd-v{{ etcd_version }}-linux-amd64/etcd"
 
 - name: Install etcd binaries
   ansible.builtin.copy:

@@ -18,6 +18,13 @@ spec:
         namespace: flux-system
       interval: 1h
   values:
+    # 既存の /data PVC を維持したまま非 root で読み書きする。
+    podSecurityContext:
+      runAsUser: 10001
+      runAsGroup: 10001
+      runAsNonRoot: true
+      fsGroup: 10001
+      fsGroupChangePolicy: OnRootMismatch
     envFrom:
       - secretRef:
           name: r2-o11y-secret

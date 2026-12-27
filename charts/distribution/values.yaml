@@ -29,11 +29,19 @@ serviceAccount:
   name: ""
 
 # -- Pod security context
-podSecurityContext: {}
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
   # fsGroup: 2000
 
 # -- Container security context
-securityContext: {}
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+
+# -- Automatically mount a Kubernetes API token in workload pods.
+automountServiceAccountToken: false
   # capabilities:
   #   drop:
   #   - ALL

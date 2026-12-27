@@ -1,6 +1,6 @@
 # ntfy
 
-![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.28.0](https://img.shields.io/badge/AppVersion-v2.28.0-informational?style=flat-square)
+![Version: 0.1.20](https://img.shields.io/badge/Version-0.1.20-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.39.0](https://img.shields.io/badge/AppVersion-v2.39.0-informational?style=flat-square)
 
 A Helm chart for the ntfy publish-subscribe notification service
 
@@ -41,7 +41,9 @@ A Helm chart for the ntfy publish-subscribe notification service
 | persistence.storageClass | string | `""` |  |
 | podAnnotations | object | `{}` |  |
 | podLabels | object | `{}` |  |
-| podSecurityContext | object | `{}` |  |
+| podSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
+| podSecurityContext.sysctls[0].name | string | `"net.ipv4.ip_unprivileged_port_start"` |  |
+| podSecurityContext.sysctls[0].value | string | `"0"` |  |
 | readinessProbe.failureThreshold | int | `3` |  |
 | readinessProbe.httpGet.path | string | `"/v1/health"` |  |
 | readinessProbe.httpGet.port | string | `"http"` |  |
@@ -52,7 +54,8 @@ A Helm chart for the ntfy publish-subscribe notification service
 | resources.limits.memory | string | `"256Mi"` |  |
 | resources.requests.cpu | string | `"25m"` |  |
 | resources.requests.memory | string | `"64Mi"` |  |
-| securityContext | object | `{}` |  |
+| securityContext.allowPrivilegeEscalation | bool | `false` |  |
+| securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | service.annotations | object | `{}` |  |
 | service.metricsPort | int | `9090` |  |
 | service.port | int | `80` |  |

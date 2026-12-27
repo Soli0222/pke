@@ -36,6 +36,7 @@ flowchart LR
 | Hermes Alert Relay Secret 同期 | [meruto Alloy Hermes Relay OnePasswordItem](flux/clusters/meruto/apps/alloy/onepassworditem-hermes-relay.yaml) |
 
 ホストと natsume は mTLS で `https://mimir.pstr.space/api/v1/push`、`https://loki.pstr.space/loki/api/v1/push`、`https://tempo.pstr.space/v1/traces` に送信する。
+クラスタ内の OTLP 投入先 `alloy-otlp` は両クラスタとも ClusterIP。meruto の OTLP を使うワークロードを追加する場合は、Alloy の CiliumNetworkPolicy に送信元 Pod と使用ポートを追加する。Alloy が Kubernetes API から取得する Secret は `alloy` namespace 内の名前指定 Role で管理する。
 これらは lune-02 を経由して meruto の Traefik で受け、natsume の CA でクライアント証明書を検証する。meruto の Alloy はクラスタ内の Service に送る。
 Mimir は単一 tenant `anonymous` を使い、Ruler の通知先は `http://mimir.mimir:8080/alertmanager`。
 通知先は Slack のみで、外部 heartbeat 監視はない。meruto・lune-02・自宅回線のいずれかが止まると、評価も通知も止まり、その停止自体は通知されない。natsume の全断は meruto で評価し、Slack へ通知する。

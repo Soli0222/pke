@@ -1,6 +1,6 @@
 # mc-mirror-cronjob
 
-![Version: 1.0.0](https://img.shields.io/badge/Version-1.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: RELEASE.2025-07-21T05-28-08Z](https://img.shields.io/badge/AppVersion-RELEASE.2025--07--21T05--28--08Z-informational?style=flat-square)
+![Version: 1.0.1](https://img.shields.io/badge/Version-1.0.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: RELEASE.2025-07-21T05-28-08Z](https://img.shields.io/badge/AppVersion-RELEASE.2025--07--21T05--28--08Z-informational?style=flat-square)
 
 A Helm chart for a Kubernetes CronJob that runs mc mirror
 
@@ -9,6 +9,7 @@ A Helm chart for a Kubernetes CronJob that runs mc mirror
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{}` |  |
+| automountServiceAccountToken | bool | `false` | Automatically mount a Kubernetes API token in workload pods. |
 | cronjob.aliases.destination | string | `"destination"` |  |
 | cronjob.aliases.source | string | `"source"` |  |
 | cronjob.restartPolicy | string | `"OnFailure"` |  |
@@ -30,9 +31,10 @@ A Helm chart for a Kubernetes CronJob that runs mc mirror
 | nameOverride | string | `""` |  |
 | nodeSelector | object | `{}` |  |
 | podAnnotations | object | `{}` |  |
-| podSecurityContext | object | `{}` |  |
+| podSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
 | resources | object | `{}` |  |
-| securityContext | object | `{}` |  |
+| securityContext.allowPrivilegeEscalation | bool | `false` |  |
+| securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |

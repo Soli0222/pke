@@ -1,6 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+- ciliumnetworkpolicy.yaml
 - namespace.yaml
 - helmrelease-distribution.yaml
 - helmrepository-valkey-repo-2.yaml
