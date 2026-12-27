@@ -3,14 +3,13 @@
   extends: [
     'github>Soli0222/repo-baseline',
   ],
+  // baseline の共通 preset が automerge: true を既定にするため、
+  // ここで明示的に上書きし、クラスター構成変更を手動マージに維持する。
+  // github-actions の packageRule がこの既定を例外的に上書きする。
+  automerge: false,
   reviewers: [
     'Soli0222',
   ],
-  assignees: [
-    'Soli0222',
-  ],
-  pinDigests: false,
-  timezone: 'Asia/Tokyo',
   prConcurrentLimit: 15,
   prHourlyLimit: 8,
   labels: [
@@ -178,8 +177,8 @@
         'manager:github-actions',
       ],
       separateMinorPatch: true,
+      // トップレベルの automerge: false の例外。actions は self-merge で自動マージする。
       automerge: true,
-      automergeType: 'pr',
       platformAutomerge: false,
     },
     {
