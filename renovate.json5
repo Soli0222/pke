@@ -157,7 +157,8 @@
       matchDatasources: [
         'docker',
       ],
-      versioning: 'regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<build>[0-9a-f]+)$',
+      // 同日の短縮 SHA に時系列の順序はないため、年月日だけを比較する。
+      versioning: 'regex:^(?<major>\\d{4})\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$',
     },
     {
       matchManagers: [
