@@ -7,11 +7,6 @@
   // ここで明示的に上書きし、クラスター構成変更を手動マージに維持する。
   // github-actions の packageRule がこの既定を例外的に上書きする。
   automerge: false,
-  reviewers: [
-    'Soli0222',
-  ],
-  prConcurrentLimit: 15,
-  prHourlyLimit: 8,
   labels: [
     'dependencies',
   ],
