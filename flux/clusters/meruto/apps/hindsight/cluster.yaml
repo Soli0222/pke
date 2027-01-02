@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: hindsight-db
+  namespace: hindsight
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 0
+  postgresql:
+    extensions:
+    - name: pgvector
+      image:
+        reference: ghcr.io/cloudnative-pg/pgvector:0.8.2-18-trixie
+  plugins:
+  - name: barman-cloud.cloudnative-pg.io
+    isWALArchiver: true
+    parameters:
+      barmanObjectName: hindsight-backup-store
+  storage:
+    storageClass: topolvm
+    size: 10Gi
+    resizeInUseVolumes: false
+  bootstrap:
+    initdb:
+      database: hindsight
+      owner: hindsight

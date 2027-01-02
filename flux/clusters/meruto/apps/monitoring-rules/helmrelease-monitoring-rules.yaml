@@ -43,6 +43,11 @@ spec:
       archive: true
       replication: false
       baseBackupMaxAgeSeconds: 648000
+    - namespace: hindsight
+      name: hindsight-db
+      archive: true
+      replication: false
+      baseBackupMaxAgeSeconds: 648000
     - namespace: ntfy
       name: ntfy-db
       archive: true
