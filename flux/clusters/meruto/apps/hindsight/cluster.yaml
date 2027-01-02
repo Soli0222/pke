@@ -23,6 +23,14 @@ spec:
     size: 10Gi
     resizeInUseVolumes: false
   bootstrap:
-    initdb:
+    recovery:
+      source: origin
       database: hindsight
       owner: hindsight
+  externalClusters:
+  - name: origin
+    plugin:
+      name: barman-cloud.cloudnative-pg.io
+      parameters:
+        barmanObjectName: hindsight-backup-store-restore
+        serverName: hindsight-db

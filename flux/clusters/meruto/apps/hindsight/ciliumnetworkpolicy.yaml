@@ -47,6 +47,8 @@ spec:
       - port: "8888"
         protocol: TCP
   egress:
+  # kubeProxyReplacement=false の Dual-Stack 環境では L7 DNS Proxy (rules.dns) が
+  # IPv4 kube-dns を 5s タイムアウトさせるため、L4 制御に限定する。
   - toEndpoints:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: kube-system
@@ -57,9 +59,6 @@ spec:
         protocol: UDP
       - port: "53"
         protocol: TCP
-      rules:
-        dns:
-        - matchPattern: "*"
   - toEndpoints:
     - matchLabels:
         k8s:io.kubernetes.pod.namespace: hindsight
@@ -69,8 +68,22 @@ spec:
     - ports:
       - port: "5432"
         protocol: TCP
-  - toFQDNs:
-    - matchName: generativelanguage.googleapis.com
+  # 外部通信はパブリック HTTPS (Gemini API 等) のみに限定し、クラスタ内・LAN・Tailscale を遮断する。
+  - toCIDRSet:
+    - cidr: 0.0.0.0/0
+      except:
+      - 10.0.0.0/8
+      - 100.64.0.0/10
+      - 127.0.0.0/8
+      - 169.254.0.0/16
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+    - cidr: ::/0
+      except:
+      - ::1/128
+      - fc00::/7
+      - fe80::/10
+      - ::ffff:0:0/96
     toPorts:
     - ports:
       - port: "443"
