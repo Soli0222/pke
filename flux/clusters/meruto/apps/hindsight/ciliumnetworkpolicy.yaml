@@ -1,0 +1,120 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: hindsight-api
+  namespace: hindsight
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: hindsight
+      app.kubernetes.io/instance: hindsight
+      app.kubernetes.io/component: api
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: agent-vm
+        kubevirt.io/vm: hermes-vm
+    toPorts:
+    - ports:
+      - port: "8888"
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: traefik-local
+        app.kubernetes.io/name: traefik
+        app.kubernetes.io/instance: traefik-local-traefik-local
+    toPorts:
+    - ports:
+      - port: "8888"
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: hindsight
+        app.kubernetes.io/name: hindsight
+        app.kubernetes.io/instance: hindsight
+        app.kubernetes.io/component: control-plane
+    toPorts:
+    - ports:
+      - port: "8888"
+        protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: alloy
+        app.kubernetes.io/name: alloy
+        app.kubernetes.io/instance: alloy
+    toPorts:
+    - ports:
+      - port: "8888"
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: UDP
+      - port: "53"
+        protocol: TCP
+      rules:
+        dns:
+        - matchPattern: "*"
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: hindsight
+        cnpg.io/cluster: hindsight-db
+        cnpg.io/podRole: instance
+    toPorts:
+    - ports:
+      - port: "5432"
+        protocol: TCP
+  - toFQDNs:
+    - matchName: generativelanguage.googleapis.com
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: hindsight-control-plane
+  namespace: hindsight
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: hindsight
+      app.kubernetes.io/instance: hindsight
+      app.kubernetes.io/component: control-plane
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: traefik-local
+        app.kubernetes.io/name: traefik
+        app.kubernetes.io/instance: traefik-local-traefik-local
+    toPorts:
+    - ports:
+      - port: "3000"
+        protocol: TCP
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: UDP
+      - port: "53"
+        protocol: TCP
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: hindsight
+        app.kubernetes.io/name: hindsight
+        app.kubernetes.io/instance: hindsight
+        app.kubernetes.io/component: api
+    toPorts:
+    - ports:
+      - port: "8888"
+        protocol: TCP
