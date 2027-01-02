@@ -54,6 +54,7 @@ Ingress の証明書は Traefik の default TLSStore の wildcard を使い、In
 | 別リポジトリで開発する自作アプリ | `oci://ghcr.io/soli0222/charts` の OCI `HelmRepository` |
 | PKE 内で管理する chart | `flux-system` の `GitRepository` と `chart: ./charts/<name>` |
 
+upstream が公式 Helm chart を配布していないアプリは、生のワークロードマニフェストを `flux/` に直接並べず、`charts/<name>` に自作 Helm chart を置いて `HelmRelease` から参照する（`crawl4ai` などと同様）。
 HelmRelease の chart version は Renovate が追跡できる形で明示する。
 `charts/` の chart を変更したら `Chart.yaml` の `version` を上げる。
 Flux は `ChartVersion` で artifact を更新するため、version 据え置きでは反映されない。
