@@ -55,17 +55,24 @@ spec:
         HINDSIGHT_API_LLM_MODEL: "gemini-helium"
         HINDSIGHT_API_LLM_OUTPUT_LANGUAGE: "Japanese"
         HINDSIGHT_API_LLM_TRACE_ENABLED: "false"
+        # gemini-helium は explicit prompt cache 非対応（400 INVALID_ARGUMENT 回避）。
+        HINDSIGHT_API_LLM_PROMPT_CACHE_ENABLED: "false"
         HINDSIGHT_API_EMBEDDINGS_PROVIDER: "google"
         HINDSIGHT_API_EMBEDDINGS_GEMINI_MODEL: "gemini-embedding-001"
         HINDSIGHT_API_EMBEDDINGS_GEMINI_OUTPUT_DIMENSIONALITY: "768"
         # Reranker は RRF のみ（ローカル cross-encoder 不使用）。
         HINDSIGHT_API_RERANKER_PROVIDER: "rrf"
+        # gemini-embedding-001 (768 dim) 実測に基づく類似度下限（無関係クエリ ~0.43 を遮断、関連 ~0.75 を通過）。
+        HINDSIGHT_API_SEMANTIC_MIN_SIMILARITY: "0.55"
+        HINDSIGHT_API_GRAPH_SEED_MIN_SIMILARITY: "0.55"
         # Knowledge Banks（ローカル EmbeddingGemma 2）と Sessions（自動 turn 同期）を無効化。
         HINDSIGHT_API_ENABLE_KB: "false"
         HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER: "text"
         HINDSIGHT_API_ENABLE_SESSIONS: "false"
         # Bearer トークン認証（API / MCP 共通）。
         HINDSIGHT_API_TENANT_EXTENSION: "hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension"
+        # Pod 再作成時に処理中タスクを回収できるよう固定 Worker ID を指定（replicaCount=1）。
+        HINDSIGHT_API_WORKER_ID: "hindsight-api-0"
         # 1-instance DB 向けにコネクションプールを抑制。
         HINDSIGHT_API_DB_POOL_MIN_SIZE: "2"
         HINDSIGHT_API_DB_POOL_MAX_SIZE: "20"
